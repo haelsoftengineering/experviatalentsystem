@@ -36,7 +36,7 @@ export interface RecruiterState {
   toast?: string;
 }
 
-const KEY = 'expervia-recruiter-demo-v1';
+const KEY = 'expervia-recruiter-demo-v2'; // bump when sample vacancies change so returning viewers see them
 export const RC_TODAY = '2026-12-15';
 
 const initial = (): RecruiterState => ({

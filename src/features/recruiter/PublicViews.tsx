@@ -244,13 +244,14 @@ function ServicesBand() {
 
 function Opportunities() {
   const { s } = useRecruiter();
-  const jobs = s.vacancies.filter((v) => isPublic(v, RC_TODAY)).slice(0, 6); // two rows of three
+  const all = s.vacancies.filter((v) => isPublic(v, RC_TODAY)).sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''));
+  const jobs = all.slice(0, 9); // newest first, three full rows of three
   return (
     <section className="rc-sec rc-sec-alt" id="opportunities">
       <div className="rc-wrap">
         <div className="rc-head-row">
           <div><p className="rc-kicker">Candidate opportunities</p><h2 className="rc-h2">Published vacancies</h2></div>
-          <AppLink href={RR.jobs} className="btn btn-ghost">See all opportunities <Icon name="arrow" size={16} /></AppLink>
+          <AppLink href={RR.jobs} className="btn btn-ghost">See all {all.length} opportunities <Icon name="arrow" size={16} /></AppLink>
         </div>
         <div className="rc-jobs rc-jobs-home">{jobs.map((v) => <JobCard key={v.id} v={v} />)}</div>
         <p className="sample-note" style={{ marginTop: 14 }}><Icon name="info" size={13} /> Sample listings for this preview. In production this list shows only vacancies that employers have published.</p>
@@ -309,7 +310,7 @@ export function JobsView() {
   const [q, setQ] = useState('');
   const [domain, setDomain] = useState('');
   const [arr, setArr] = useState('');
-  const jobs = useMemo(() => s.vacancies.filter((v) => isPublic(v, RC_TODAY))
+  const jobs = useMemo(() => s.vacancies.filter((v) => isPublic(v, RC_TODAY)).sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''))
     .filter((v) => !q || `${v.title} ${v.summary} ${v.location}`.toLowerCase().includes(q.toLowerCase()))
     .filter((v) => !domain || v.domainId === domain).filter((v) => !arr || v.arrangement === arr), [s.vacancies, q, domain, arr]);
   return (
