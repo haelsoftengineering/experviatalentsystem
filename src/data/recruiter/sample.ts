@@ -76,6 +76,12 @@ export const VACANCIES: Vacancy[] = [
     responsibilities: ['Build ELT pipelines', 'Model warehouse tables', 'Add data quality checks'],
     location: 'Lagos', arrangement: 'hybrid', employmentType: 'contract', experience: '2+ years building data pipelines',
     competencies: tpl('data-engineer'), status: 'published', closesAt: '2027-01-25', createdAt: '2026-11-22', publishedAt: '2026-11-24', managed: true },
+  { id: 'v-it-support', organisationId: 'org-orbit', title: 'IT Support Engineer', roleTemplateId: 'it-support', domainId: 'itops',
+    summary: 'Keep 400 staff across our Lagos hub and depots productive with fast, friendly IT support.',
+    responsibilities: ['Resolve service desk tickets', 'Manage laptops and user accounts', 'Document fixes in the knowledge base'],
+    location: 'Lagos', arrangement: 'onsite', employmentType: 'full_time', salary: { min: 350000, max: 550000, currency: 'NGN', period: 'month' },
+    experience: '1+ year in IT support', competencies: tpl('it-support'), status: 'published',
+    closesAt: '2027-02-10', createdAt: '2026-12-08', publishedAt: '2026-12-09', managed: false },
 ];
 
 /** Other sample candidates. In production their skills come from Talent Intelligence through the gateway. */

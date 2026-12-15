@@ -244,7 +244,7 @@ function ServicesBand() {
 
 function Opportunities() {
   const { s } = useRecruiter();
-  const jobs = s.vacancies.filter((v) => isPublic(v, RC_TODAY)).slice(0, 3);
+  const jobs = s.vacancies.filter((v) => isPublic(v, RC_TODAY)).slice(0, 6); // two rows of three
   return (
     <section className="rc-sec rc-sec-alt" id="opportunities">
       <div className="rc-wrap">
@@ -252,7 +252,7 @@ function Opportunities() {
           <div><p className="rc-kicker">Candidate opportunities</p><h2 className="rc-h2">Published vacancies</h2></div>
           <AppLink href={RR.jobs} className="btn btn-ghost">See all opportunities <Icon name="arrow" size={16} /></AppLink>
         </div>
-        <div className="rc-jobs">{jobs.map((v) => <JobCard key={v.id} v={v} />)}</div>
+        <div className="rc-jobs rc-jobs-home">{jobs.map((v) => <JobCard key={v.id} v={v} />)}</div>
         <p className="sample-note" style={{ marginTop: 14 }}><Icon name="info" size={13} /> Sample listings for this preview. In production this list shows only vacancies that employers have published.</p>
       </div>
     </section>
