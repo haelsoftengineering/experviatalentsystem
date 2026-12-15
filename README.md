@@ -31,7 +31,7 @@ The API routes (`/api/...`) fail closed in production builds until they are wire
 - Deploy command: `npx wrangler deploy`
 - Environment variable: `NODE_VERSION` = `22`
 
-The `name` in `wrangler.jsonc` must match the Worker's name in the dashboard. This deploys the click-through preview, not the Next.js server or API routes.
+The `name` in `wrangler.jsonc` must match the Worker's name in the dashboard. This deploys the public home page at `/` (from `landing/template.html`) and the click-through app at `/app/`. It does not deploy the Next.js server or API routes.
 
 ## 2. What's included (PRD coverage)
 

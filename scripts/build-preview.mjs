@@ -1,7 +1,7 @@
 // Bundles the feature components into ONE self-contained HTML file for a click-through preview.
 // Usage: npm run preview:build  →  preview-dist/index.html
 import { build } from 'esbuild';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -24,6 +24,11 @@ const html = `<!DOCTYPE html>
 <style>${css}</style></head>
 <body><div id="root"><p style="padding:40px;font-family:system-ui">Loading ETEN Career &amp; Development…</p></div>
 <script>${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
-await mkdir(path.join(root, 'preview-dist'), { recursive: true });
-await writeFile(path.join(root, 'preview-dist/index.html'), html);
-console.log('preview-dist/index.html', (html.length / 1024).toFixed(0) + ' KB');
+// App lives at /app/; the public home page (landing/template.html) is served at /.
+await mkdir(path.join(root, 'preview-dist/app'), { recursive: true });
+await writeFile(path.join(root, 'preview-dist/app/index.html'), html);
+const logo = (await readFile(path.join(root, 'src/assets/logo-white.png'))).toString('base64');
+const landing = (await readFile(path.join(root, 'landing/template.html'), 'utf8')).replaceAll('{{LOGO}}', logo).replaceAll('{{APP}}', '/app/');
+await writeFile(path.join(root, 'preview-dist/index.html'), landing);
+console.log('preview-dist/index.html (home)', (landing.length / 1024).toFixed(0) + ' KB');
+console.log('preview-dist/app/index.html (app)', (html.length / 1024).toFixed(0) + ' KB');

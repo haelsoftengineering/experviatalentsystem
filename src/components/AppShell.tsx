@@ -47,11 +47,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       <a href="#main" className="skip">Skip to content</a>
       <header className="topbar">
         <div className="topbar-in">
-          <div className="brand">
+          <a className="brand" href="/" title="ETEN home">
             <img src={logoSrc} alt="Expervia Technologies" width={122} height={30} />
             <span className="brand-sep" />
             <span className="brand-eten">ETEN</span>
-          </div>
+          </a>
           <nav className="globalnav" aria-label="ETEN">
             {ETEN_NAV.map((l) => <span key={l} className="gn-item gn-existing" title="Existing ETEN area (not part of this module)">{l}</span>)}
             <AppLink href={R.overview} className={`gn-item ${!inAdmin ? 'gn-on' : ''}`}>Career &amp; Development</AppLink>

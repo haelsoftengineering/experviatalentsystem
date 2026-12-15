@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETEN Career & Development</title>
+<meta name="claude:search" content="Public home page for ETEN Career and Development by Expervia Technologies. It explains how technology professionals can map their skills, choose a career path across eight domains, follow a development plan, learn through Expervia Academy and get support from mentors and Pods. Deep navy and gold landing page with a product preview, journey steps, career domain grid and a join call to action.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#110263;--navy2:#1b0c7c;--brand:#4a16c4;--brand2:#6a3ce0;--lav:#c9b8ff;--lav2:#f1ecfd;--gold:#ffe58a;--ink:#17122e;--ink2:#4a4566;--muted:#6c6788;--line:#e4e0f0;--teal:#0e9f86;--decl:#8e80d8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16.5px/1.6 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{margin:0;line-height:1.08;letter-spacing:-.02em}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:clamp(16px,4vw,40px)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:12px;font-weight:700;font-size:15.5px;white-space:nowrap}
+.btn-gold{background:var(--gold);color:var(--navy)}
+.btn-gold:hover{background:#ffd95a}
+.btn-line{border:1.5px solid rgba(255,255,255,.4);color:#fff}
+.btn-line:hover{border-color:#fff}
+.btn-brand{background:var(--brand);color:#fff}
+.btn-brand:hover{background:#3d10a8}
+
+/* nav */
+.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:10}
+.top .wrap{display:flex;align-items:center;gap:24px;height:72px}
+.logo{display:flex;align-items:center;gap:12px;flex:none}
+.logo img{height:30px;width:auto;display:block}
+.logo span{border-left:1px solid rgba(255,255,255,.25);padding-left:12px;font-weight:800;color:var(--gold);font-size:18px}
+.top nav{display:flex;gap:4px;flex:1;justify-content:center}
+.top nav a{padding:8px 12px;border-radius:8px;font-weight:600;font-size:14.5px;color:rgba(255,255,255,.8)}
+.top nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.top .act{display:flex;gap:10px;align-items:center}
+.top .signin{font-weight:700;font-size:14.5px;padding:8px 10px}
+.top .btn{min-height:42px;padding:9px 16px;font-size:14.5px}
+@media(max-width:900px){.top nav{display:none}.top .wrap{justify-content:space-between}}
+@media(max-width:480px){.top .signin{display:none}.logo span{display:none}}
+
+/* hero */
+.hero{background:var(--navy);color:#fff;position:relative;overflow:hidden;padding-block:clamp(48px,7vw,96px) clamp(56px,8vw,110px)}
+.hero:before{content:'';position:absolute;inset:auto -10% -55% 35%;height:110%;background:radial-gradient(closest-side,rgba(106,60,224,.55),transparent);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,5vw,64px);align-items:center;position:relative}
+@media(max-width:960px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;font-weight:700;font-size:14px;color:var(--gold);background:rgba(255,229,138,.1);border:1px solid rgba(255,229,138,.3);padding:6px 12px;border-radius:999px;margin-bottom:22px}
+.hero h1{font-size:clamp(38px,5.4vw,64px);font-weight:800}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .lead{font-size:clamp(17px,1.6vw,19.5px);color:rgba(255,255,255,.82);margin-top:22px;max-width:36em}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.hero .fine{margin-top:18px;font-size:13.5px;color:rgba(255,255,255,.6)}
+
+/* product mock */
+.mock{background:#fff;color:var(--ink);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:22px;display:grid;gap:16px;transform:rotate(-1deg)}
+.mock-h{display:flex;gap:14px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:800;flex:none}
+.mock-h b{display:block;font-size:17px;color:var(--navy)}
+.mock-h small{color:var(--muted);font-size:13px}
+.tgt{margin-left:auto;text-align:right;font-size:12.5px;color:var(--muted)}
+.tgt b{display:block;color:var(--brand);font-size:15px}
+.cov{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#f7f6fb;border-radius:12px;padding:12px}
+.cov div{display:grid}
+.cov strong{font-size:26px;line-height:1;font-weight:800}
+.cov span{font-size:12px;color:var(--muted);line-height:1.3;margin-top:4px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) auto minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.row b{font-weight:600}
+.meter{display:inline-flex;gap:2px}
+.meter i{width:16px;height:9px;border-radius:3px;background:#ebe8f4}
+.meter .v{background:var(--teal)}.meter .a{background:var(--brand2)}
+.meter .d{background:repeating-linear-gradient(135deg,var(--decl) 0 3px,#d9d3f3 3px 6px)}
+.meter .n{background:#fff;box-shadow:inset 0 0 0 1.5px var(--brand2)}
+.tag{justify-self:start;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:6px;border:1.5px solid;white-space:nowrap}
+.t-v{background:var(--teal);border-color:var(--teal);color:#fff}
+.t-a{background:var(--brand2);border-color:var(--brand2);color:#fff}
+.t-d{border-style:dashed;border-color:var(--decl);color:#5b4fa8}
+.next{display:flex;gap:12px;align-items:flex-start;background:var(--lav2);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.next .ic{width:32px;height:32px;border-radius:9px;background:#fff;display:grid;place-items:center;color:var(--brand);flex:none}
+.next b{display:block;font-size:14px}
+.mock-note{font-size:11.5px;color:var(--muted);text-align:right}
+
+/* sections */
+section{padding-block:clamp(64px,8vw,104px)}
+.sh{max-width:46em;margin-bottom:clamp(32px,4vw,52px)}
+.sh h2{font-size:clamp(30px,3.6vw,44px);font-weight:800;color:var(--navy)}
+.sh p{margin-top:14px;font-size:18px;color:var(--ink2)}
+
+/* journey */
+.journey{background:#f7f6fb}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:s}
+@media(max-width:960px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;display:grid;gap:10px;align-content:start;position:relative}
+.step .ic{width:48px;height:48px;border-radius:14px;background:var(--navy);color:var(--gold);display:grid;place-items:center}
+.step h3{font-size:19px;color:var(--navy)}
+.step p{color:var(--ink2);font-size:15px}
+.step .k{font-size:12.5px;font-weight:700;color:var(--brand)}
+
+/* trust */
+.trust .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px);align-items:center}
+@media(max-width:900px){.trust .wrap{grid-template-columns:minmax(0,1fr)}}
+.ladder{display:grid;gap:12px}
+.rung{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:#fff}
+.rung .tag{font-size:13px;padding:5px 10px;justify-self:stretch;text-align:center}
+.rung p{font-size:14.5px;color:var(--ink2)}
+.rung p b{color:var(--ink)}
+.r-sa{border-color:var(--decl);color:#5b4fa8;background:#f6f4fd}
+.trust ul{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.trust li{display:flex;gap:12px;align-items:flex-start;color:var(--ink2)}
+.trust li svg{flex:none;color:var(--teal);margin-top:3px}
+
+/* domains */
+.domains{background:var(--navy);color:#fff}
+.domains .sh h2{color:#fff}
+.domains .sh p{color:rgba(255,255,255,.75)}
+.dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:960px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.dom{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px;display:grid;gap:10px;align-content:start;transition:background .15s}
+.dom:hover{background:rgba(255,255,255,.1)}
+.dom .ic{color:var(--gold)}
+.dom h3{font-size:17px}
+.dom p{font-size:13.5px;color:rgba(255,255,255,.7)}
+.dnote{margin-top:22px;font-size:13.5px;color:rgba(255,255,255,.6)}
+
+
+/* career path bento */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(230px,auto);gap:16px;grid-template-areas:"cloud cloud cyber devops" "cloud cloud swe swe" "data ai ai lead" "itops ai ai lead"}
+.a-cloud{grid-area:cloud}.a-cyber{grid-area:cyber}.a-devops{grid-area:devops}.a-swe{grid-area:swe}.a-data{grid-area:data}.a-ai{grid-area:ai}.a-itops{grid-area:itops}.a-lead{grid-area:lead}
+@media(max-width:1000px){.bento{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"cloud cloud" "cyber devops" "swe swe" "ai ai" "data itops" "lead lead"}}
+@media(max-width:560px){.bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"cloud" "cyber" "devops" "swe" "ai" "data" "itops" "lead"}}
+.pc{position:relative;overflow:hidden;border-radius:24px;padding:24px;display:flex;flex-direction:column;justify-content:flex-end;min-height:230px;background:radial-gradient(120% 90% at 100% 0%,var(--c1),var(--c2));color:#fff;isolation:isolate;transition:transform .2s,box-shadow .2s}
+.pc:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.pc-art{position:absolute;right:-10px;top:-6px;width:min(300px,78%);height:auto;z-index:-1;transition:transform .4s}
+.pc:hover .pc-art{transform:scale(1.05) rotate(-2deg)}
+.a-cloud .pc-art{width:min(440px,80%);right:0;top:4%}
+.a-ai .pc-art{width:min(600px,96%);right:2%;top:3%}
+.a-lead .pc-art{width:150%;right:-30%;top:4%}
+.pc-body{position:relative;display:grid;gap:6px;max-width:34em}
+.pc-n{font-size:13px;font-weight:800;opacity:.7}
+.pc h3{font-size:clamp(20px,2vw,24px);font-weight:800}
+.a-cloud h3,.a-ai h3{font-size:clamp(26px,2.8vw,34px)}
+.pc p{font-size:14.5px;opacity:.88}
+.route{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 0;align-items:center}
+.route li{display:flex;align-items:center;font-size:12px;font-weight:700}
+.route li span{background:rgba(255,255,255,.16);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.25);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.route li+li:before{content:'';width:14px;height:2px;background:rgba(255,255,255,.55)}
+.route li:last-child span{background:#fff;color:var(--c2);border-color:#fff}
+.pc-go{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-weight:700;font-size:13.5px;opacity:.85;transition:gap .2s,opacity .2s}
+.pc:hover .pc-go{gap:10px;opacity:1}
+.a-cyber .pc-art,.a-devops .pc-art,.a-swe .pc-art,.a-data .pc-art,.a-itops .pc-art{position:static;align-self:flex-end;width:auto;height:118px;margin:-8px -8px 8px auto;flex:none}
+.a-swe{flex-direction:row;align-items:flex-end;gap:16px}
+.a-swe .pc-art{order:2;height:170px;margin:0 -8px 0 0}
+.a-swe .pc-body{flex:1}
+@media(max-width:700px){.a-swe{flex-direction:column;align-items:stretch}.a-swe .pc-art{order:0;height:118px;margin:-8px -8px 8px auto}}
+.a-lead{color:var(--navy)}
+.a-lead .route li span{background:rgba(17,2,99,.08);border-color:rgba(17,2,99,.2)}
+.a-lead .route li+li:before{background:rgba(17,2,99,.4)}
+.a-lead .route li:last-child span{background:var(--navy);color:var(--gold);border-color:var(--navy)}
+.a-data .pc-art path[stroke="#110263"]{stroke:#110263}
+@media(max-width:1000px){.a-ai .pc-art,.a-cloud .pc-art{width:min(340px,70%)}}
+@media(max-width:560px){.pc{min-height:0;justify-content:flex-start}.pc .pc-art,.a-cloud .pc-art,.a-ai .pc-art,.a-lead .pc-art{position:static;width:auto;height:130px;margin:-8px -8px 8px auto;align-self:flex-end;flex:none}.bento{grid-auto-rows:auto}}
+@media(prefers-reduced-motion:reduce){.pc,.pc-art{transition:none}}
+
+/* ecosystem */
+.eco{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:900px){.eco{grid-template-columns:minmax(0,1fr)}}
+.ecard{border-radius:20px;padding:28px;display:grid;gap:12px;align-content:start}
+.ecard h3{font-size:22px}
+.ecard p{font-size:15.5px}
+.e1{background:var(--gold);color:var(--navy)}
+.e2{background:var(--lav2);color:var(--navy)}
+.e3{background:var(--navy);color:#fff}
+.e3 p{color:rgba(255,255,255,.8)}
+.ecard .ic{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.6);display:grid;place-items:center}
+.e3 .ic{background:rgba(255,255,255,.1);color:var(--gold)}
+
+/* principles + faq */
+.pr{background:#f7f6fb}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,64px)}
+@media(max-width:900px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.plist{display:grid;gap:14px}
+.p{display:flex;gap:14px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.p .ic{color:var(--brand);flex:none}
+.p b{display:block;color:var(--navy)}
+.p span{font-size:14.5px;color:var(--ink2)}
+details{border-bottom:1px solid var(--line);padding-block:16px}
+summary{font-weight:700;cursor:pointer;color:var(--navy);list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:'+';font-size:22px;line-height:1;color:var(--brand)}
+details[open] summary::after{content:'–'}
+details p{margin-top:10px;color:var(--ink2);font-size:15px}
+.faq h3{font-size:24px;color:var(--navy);margin-bottom:6px}
+
+/* cta + footer */
+.cta{background:var(--brand);color:#fff;text-align:center}
+.cta h2{font-size:clamp(30px,4vw,48px);font-weight:800}
+.cta p{margin:16px auto 0;max-width:36em;font-size:18px;color:rgba(255,255,255,.85)}
+.cta .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+footer{background:var(--navy);color:rgba(255,255,255,.7);font-size:14px;padding-block:40px}
+footer .wrap{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+footer nav{display:flex;gap:18px;flex-wrap:wrap}
+footer a:hover{color:#fff}
+.sample{font-size:12.5px;color:var(--muted);text-align:center;padding:10px 16px;background:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.mock{transform:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="ETEN home"><img src="data:image/png;base64,{{LOGO}}" alt="Expervia Technologies" width="122" height="30"><span>ETEN</span></a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#trust">Verified skills</a>
+      <a href="#paths">Career paths</a>
+      <a href="#ecosystem">Learn &amp; connect</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="act">
+      <a class="signin" href="{{APP}}#career">Sign in</a>
+      <a class="btn btn-gold" href="{{APP}}#career">Join ETEN</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Expervia Technology Experts Network</span>
+      <h1>Know where you stand. <em>Grow where you're going.</em></h1>
+      <p class="lead">ETEN Career &amp; Development helps technology professionals map their skills, choose a career direction and build evidence of what they can really do, with learning, mentors and community in one place.</p>
+      <div class="ctas">
+        <a class="btn btn-gold" href="{{APP}}#career">Start your development profile <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-line" href="{{APP}}#career--paths">Explore career paths</a>
+      </div>
+      <p class="fine">Free for ETEN members. Uses your existing ETEN account.</p>
+    </div>
+
+    <div class="mock" aria-label="Example of a member's development dashboard">
+      <div class="mock-h">
+        <span class="av">AO</span>
+        <div><b>Adaeze O.</b><small>Cloud Support Associate</small></div>
+        <div class="tgt">Target role<b>Cloud Engineer</b></div>
+      </div>
+      <div class="cov">
+        <div><strong style="color:var(--teal)">3<small style="font-size:15px;color:var(--muted)">/7</small></strong><span>skills met and verified</span></div>
+        <div><strong style="color:var(--decl)">2</strong><span>met on own record</span></div>
+        <div><strong style="color:var(--brand)">2</strong><span>still to develop</span></div>
+      </div>
+      <div class="rows">
+        <div class="row"><b>Cloud fundamentals</b><span class="meter"><i class="a"></i><i class="a"></i><i class="a"></i><i></i></span><span class="tag t-a">Assessed</span></div>
+        <div class="row"><b>Containers</b><span class="meter"><i class="v"></i><i class="v"></i><i class="n"></i><i></i></span><span class="tag t-v">Evidence-validated</span></div>
+        <div class="row"><b>Infrastructure as code</b><span class="meter"><i class="d"></i><i class="n"></i><i class="n"></i><i></i></span><span class="tag t-d">Self-declared</span></div>
+      </div>
+      <div class="next">
+        <span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/></svg></span>
+        <div><b>Next: Terraform for Cloud Engineers</b>Recommended because Cloud Engineer expects infrastructure as code at Advanced.</div>
+      </div>
+      <p class="mock-note">Illustration with a fictional member</p>
+    </div>
+  </div>
+</section>
+
+<section class="journey" id="how">
+  <div class="wrap">
+    <div class="sh">
+      <h2>From community member to measurable progress</h2>
+      <p>One connected journey. Every step links to the next, so you always know what to do and why.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></span><span class="k">Step 1</span><h3>Map your skills</h3><p>Record what you know on a clear four-level scale, from Beginner to Expert.</p></div>
+      <div class="step"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a4 4 0 0 1 4-4h6M18 9v6a4 4 0 0 1-4 4H8"/></svg></span><span class="k">Step 2</span><h3>Choose a direction</h3><p>Explore roles across eight domains and see exactly where your gaps are.</p></div>
+      <div class="step"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-4a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-4a1 1 0 1 0 0-2 1 1 0 0 0 0 2z"/></svg></span><span class="k">Step 3</span><h3>Follow your plan</h3><p>Get recommended courses, projects, Pods and mentors, each with the reason it's there.</p></div>
+      <div class="step"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12l5 5 9-10"/></svg></span><span class="k">Step 4</span><h3>Prove it</h3><p>Turn projects into reviewed evidence and build a portfolio you control.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="trust" id="trust">
+  <div class="wrap">
+    <div>
+      <div class="sh" style="margin-bottom:0">
+        <h2>Skills people can actually trust</h2>
+        <p>Most profiles can't tell a claim from a proven skill. ETEN always shows where each level came from, so your verified skills stand out.</p>
+      </div>
+      <ul>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>A self-declared skill is never shown as verified.</li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>Assessments are scored against published rubrics and reviewed by authorised assessors.</li>
+        <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg>You can see the feedback behind every outcome.</li>
+      </ul>
+    </div>
+    <div class="ladder" aria-label="Four kinds of skill record">
+      <div class="rung"><span class="tag t-d">Self-declared</span><p><b>You add it.</b> A starting point that shows what you believe you can do.</p></div>
+      <div class="rung"><span class="tag r-sa">Self-assessed</span><p><b>You check yourself</b> against the ETEN rubric with a guided self-assessment.</p></div>
+      <div class="rung"><span class="tag t-a">Assessed</span><p><b>A structured assessment</b>, scored and reviewed by an authorised ETEN assessor.</p></div>
+      <div class="rung"><span class="tag t-v">Evidence-validated</span><p><b>A reviewer examines your real work</b>, such as a project, and confirms the level.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="domains" id="paths">
+  <div class="wrap">
+    <div class="sh">
+      <h2>Eight career paths, many ways through</h2>
+      <p>See what each role involves, what it expects, and how people move between roles and domains. There's no single correct route.</p>
+    </div>
+    <div class="bento">
+      <a class="pc a-cloud" href="{{APP}}#career--paths--cloud" style="--c1:#2f6fed;--c2:#0b2a7a">
+        <svg class="pc-art" viewBox="0 0 300 240" aria-hidden="true"><circle cx="150" cy="70" r="46" fill="#ffe58a" opacity=".9"/><path d="M60 150h170a40 40 0 0 0 6-79.6A62 62 0 0 0 117 58a52 52 0 0 0-57 92z" fill="#fff" opacity=".22"/><path d="M110 190h120a30 30 0 0 0 4-59.7A46 46 0 0 0 147 120a38 38 0 0 0-37 70z" fill="#fff" opacity=".35"/><g stroke="#fff" stroke-width="2" opacity=".5" stroke-dasharray="4 6"><path d="M40 230c60-40 120 10 220-50"/></g><g fill="#fff"><circle cx="40" cy="230" r="5"/><circle cx="150" cy="208" r="5"/><circle cx="260" cy="180" r="5"/></g></svg>
+        <div class="pc-body"><span class="pc-n">01</span><h3>Cloud Engineering</h3><p>Support associate to cloud architect</p>
+        <ol class="route" aria-label="Example roles"><li><span>Cloud Support Associate</span></li><li><span>Cloud Engineer</span></li><li><span>Cloud Solutions Architect</span></li><li><span>Head of Cloud Platform</span></li></ol><span class="pc-go">Explore this path <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a><a class="pc a-cyber" href="{{APP}}#career--paths--cyber" style="--c1:#0e9f86;--c2:#063d36">
+        <svg class="pc-art" viewBox="0 0 300 240" aria-hidden="true"><path d="M150 30l70 28v54c0 44-30 78-70 90-40-12-70-46-70-90V58z" fill="#fff" opacity=".18"/><path d="M150 62l42 17v33c0 27-18 47-42 55-24-8-42-28-42-55V79z" fill="#fff" opacity=".3"/><path d="M132 112l14 14 26-30" stroke="#ffe58a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g stroke="#fff" stroke-width="2" opacity=".35" fill="none"><path d="M20 60h40v30h20M280 150h-40v30h-20M30 190h50"/></g><g fill="#fff" opacity=".6"><circle cx="20" cy="60" r="4"/><circle cx="280" cy="150" r="4"/><circle cx="30" cy="190" r="4"/></g></svg>
+        <div class="pc-body"><span class="pc-n">02</span><h3>Cybersecurity</h3><p>SOC analyst to security architect</p>
+        <ol class="route" aria-label="Example roles"><li><span>SOC Analyst</span></li><li><span>Security Analyst</span></li><li><span>Cloud Security Engineer</span></li><li><span>Security Architect</span></li></ol><span class="pc-go">Explore this path <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a><a class="pc a-devops" href="{{APP}}#career--paths--devops" style="--c1:#ff7a45;--c2:#7a2410">
+        <svg class="pc-art" viewBox="0 0 300 240" aria-hidden="true"><path d="M80 120c0-28 22-46 46-46 40 0 56 92 96 92 24 0 46-18 46-46s-22-46-46-46c-40 0-56 92-96 92-24 0-46-18-46-46z" fill="none" stroke="#fff" stroke-width="16" opacity=".3"/><path d="M80 120c0-28 22-46 46-46 40 0 56 92 96 92" fill="none" stroke="#ffe58a" stroke-width="6" stroke-linecap="round"/><path d="M214 160l12 6-8 10" stroke="#ffe58a" stroke-width="6" fill="none" stroke-linecap="round"/><g fill="#fff" opacity=".45"><rect x="30" y="200" width="40" height="10" rx="5"/><rect x="80" y="200" width="70" height="10" rx="5"/><rect x="160" y="200" width="30" height="10" rx="5"/></g></svg>
+        <div class="pc-body"><span class="pc-n">03</span><h3>DevOps &amp; Platform</h3><p>Junior DevOps to SRE and platform</p>
+        <ol class="route" aria-label="Example roles"><li><span>Junior DevOps Engineer</span></li><li><span>DevOps Engineer</span></li><li><span>Site Reliability Engineer</span></li><li><span>Platform Engineer</span></li></ol><span class="pc-go">Explore this path <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a><a class="pc a-swe" href="{{APP}}#career--paths--swe" style="--c1:#7c4dff;--c2:#2a0f80">
+        <svg class="pc-art" viewBox="0 0 300 240" aria-hidden="true"><rect x="40" y="40" width="220" height="150" rx="14" fill="#fff" opacity=".14"/><rect x="40" y="40" width="220" height="26" rx="13" fill="#fff" opacity=".18"/><g fill="#fff"><circle cx="58" cy="53" r="5" opacity=".6"/><circle cx="74" cy="53" r="5" opacity=".6"/><circle cx="90" cy="53" r="5" opacity=".6"/></g><g stroke-linecap="round" stroke-width="8"><path d="M64 92h60" stroke="#ffe58a"/><path d="M84 114h90" stroke="#fff" opacity=".55"/><path d="M84 136h60" stroke="#fff" opacity=".4"/><path d="M64 158h40" stroke="#ffe58a" opacity=".8"/><path d="M154 136h50" stroke="#c9b8ff"/></g><path d="M220 88l-14 14 14 14M240 88l14 14-14 14" stroke="#ffe58a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="pc-body"><span class="pc-n">04</span><h3>Software Engineering</h3><p>Junior developer to software architect</p>
+        <ol class="route" aria-label="Example roles"><li><span>Junior Software Developer</span></li><li><span>Software Engineer</span></li><li><span>Senior Software Engineer</span></li><li><span>Software Architect</span></li></ol><span class="pc-go">Explore this path <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a><a class="pc a-data" href="{{APP}}#career--paths--data" style="--c1:#e0a400;--c2:#5c3d00">
+        <svg class="pc-art" viewBox="0 0 300 240" aria-hidden="true"><g fill="#fff"><rect x="60" y="130" width="28" height="70" rx="6" opacity=".35"/><rect x="100" y="100" width="28" height="100" rx="6" opacity=".45"/><rect x="140" y="70" width="28" height="130" rx="6" opacity=".55"/><rect x="180" y="40" width="28" height="160" rx="6" opacity=".7"/></g><path d="M50 150l50-30 40 10 70-80" stroke="#110263" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="210" cy="50" r="9" fill="#110263"/><ellipse cx="250" cy="170" rx="28" ry="10" fill="#fff" opacity=".5"/><path d="M222 170v22c0 6 12 10 28 10s28-4 28-10v-22" fill="#fff" opacity=".35"/></svg>
+        <div class="pc-body"><span class="pc-n">05</span><h3>Data Engineering &amp; Analytics</h3><p>Data analyst to data architect</p>
+        <ol class="route" aria-label="Example roles"><li><span>Data Analyst</span></li><li><span>Analytics Engineer</span></li><li><span>Data Engineer</span></li><li><span>Data Architect</span></li></ol><span class="pc-go">Explore this path <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a><a class="pc a-ai" href="{{APP}}#career--paths--ai" style="--c1:#d946ef;--c2:#4a0a5e">
+        <svg class="pc-art" viewBox="0 0 300 240" aria-hidden="true"><g stroke="#fff" stroke-width="1.6" opacity=".4"><path d="M60 60L150 40M60 60L150 120M60 60L150 200M60 160L150 40M60 160L150 120M60 160L150 200M150 40L240 90M150 120L240 90M150 200L240 90M150 40L240 170M150 120L240 170M150 200L240 170"/></g><g fill="#fff"><circle cx="60" cy="60" r="11" opacity=".7"/><circle cx="60" cy="160" r="11" opacity=".7"/><circle cx="150" cy="40" r="11" opacity=".85"/><circle cx="150" cy="120" r="14" fill="#ffe58a"/><circle cx="150" cy="200" r="11" opacity=".85"/><circle cx="240" cy="90" r="11" opacity=".7"/><circle cx="240" cy="170" r="11" opacity=".7"/></g><path d="M250 30l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#ffe58a"/></svg>
+        <div class="pc-body"><span class="pc-n">06</span><h3>AI Engineering</h3><p>AI developer to AI solutions architect</p>
+        <ol class="route" aria-label="Example roles"><li><span>AI Developer</span></li><li><span>ML Engineer</span></li><li><span>Applied AI Engineer</span></li><li><span>AI Solutions Architect</span></li></ol><span class="pc-go">Explore this path <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a><a class="pc a-itops" href="{{APP}}#career--paths--itops" style="--c1:#14b8c4;--c2:#064b52">
+        <svg class="pc-art" viewBox="0 0 300 240" aria-hidden="true"><g fill="#fff"><rect x="70" y="40" width="160" height="40" rx="8" opacity=".3"/><rect x="70" y="90" width="160" height="40" rx="8" opacity=".4"/><rect x="70" y="140" width="160" height="40" rx="8" opacity=".5"/></g><g fill="#ffe58a"><circle cx="92" cy="60" r="6"/><circle cx="92" cy="110" r="6"/><circle cx="92" cy="160" r="6"/></g><g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"><path d="M180 60h30M180 110h30M180 160h30"/></g><path d="M150 180v30M110 210h80" stroke="#fff" stroke-width="4" opacity=".4" stroke-linecap="round"/></svg>
+        <div class="pc-body"><span class="pc-n">07</span><h3>IT Support &amp; Systems</h3><p>IT support to IT operations manager</p>
+        <ol class="route" aria-label="Example roles"><li><span>IT Support Specialist</span></li><li><span>Systems Administrator</span></li><li><span>Endpoint Administrator</span></li><li><span>IT Operations Manager</span></li></ol><span class="pc-go">Explore this path <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a><a class="pc a-lead" href="{{APP}}#career--paths--lead" style="--c1:#ffe58a;--c2:#8a6a00">
+        <svg class="pc-art" viewBox="0 0 300 240" aria-hidden="true"><path d="M-60 240L100 100l50 60 40-40 170 120z" fill="#110263" opacity=".14"/><path d="M100 100l26 34-26-8-26 8z" fill="#110263" opacity=".3"/><path d="M190 120v-70" stroke="#110263" stroke-width="4"/><path d="M190 50h44l-10 12 10 12h-44" fill="#4a16c4"/><circle cx="70" cy="60" r="24" fill="#fff" opacity=".6"/><g fill="#110263"><circle cx="100" cy="100" r="6"/><circle cx="150" cy="160" r="6"/><circle cx="190" cy="120" r="6"/></g><path d="M10 240 100 100 150 160 190 120" stroke="#110263" stroke-width="2.5" stroke-dasharray="5 6" fill="none"/></svg>
+        <div class="pc-body"><span class="pc-n">08</span><h3>Technology Leadership</h3><p>Tech lead to enterprise architect</p>
+        <ol class="route" aria-label="Example roles"><li><span>Technical Lead</span></li><li><span>Engineering Manager</span></li><li><span>Enterprise Architect</span></li></ol><span class="pc-go">Explore this path <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+    </div>
+    <p class="dnote">Career paths are guidance reviewed by subject-matter experts. They are not a guarantee of a job, salary or promotion.</p>
+  </div>
+</section>
+
+<section id="ecosystem">
+  <div class="wrap">
+    <div class="sh">
+      <h2>Learn, get guidance, build together</h2>
+      <p>Your plan connects you to the rest of the Expervia ecosystem, so learning and community count towards your goals.</p>
+    </div>
+    <div class="eco">
+      <div class="ecard e1"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/></svg></span><h3>Expervia Academy</h3><p>Find programmes matched to your gaps and open them in Academy. Completions appear on your profile once Academy confirms them.</p></div>
+      <div class="ecard e2"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-5-6.7"/></svg></span><h3>Mentorship</h3><p>Share the goals and skills you choose with your mentor, agree milestones and track them together.</p></div>
+      <div class="ecard e3"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8.5 5v10L12 22l-8.5-5V7z"/></svg></span><h3>Pods</h3><p>Join specialist communities for build nights, study groups and real projects, and link what you do to your plan.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pr" id="faq">
+  <div class="wrap pgrid">
+    <div>
+      <div class="sh" style="margin-bottom:24px"><h2>Built on your control</h2></div>
+      <div class="plist">
+        <div class="p"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4"/></svg><div><b>Private by default</b><span>You decide what your mentor sees and which portfolio items are public.</span></div></div>
+        <div class="p"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><div><b>No rankings</b><span>Members are never ranked against each other. Reports show trends, not people.</span></div></div>
+        <div class="p"><svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4l1.8 4.2L18 10l-4.2 1.8L12 16l-1.8-4.2L6 10l4.2-1.8z"/></svg><div><b>AI that assists, never decides</b><span>Guidance is clearly labelled and can't change your verified skills.</span></div></div>
+      </div>
+    </div>
+    <div class="faq">
+      <h3>Questions</h3>
+      <details><summary>Do I need a new account?</summary><p>No. Career &amp; Development lives inside ETEN and uses your existing ETEN sign-in.</p></details>
+      <details><summary>How much does it cost?</summary><p>The development tools are part of ETEN membership. Expervia Academy programmes and paid mentorship keep their own pricing.</p></details>
+      <details><summary>Will this get me a job?</summary><p>ETEN helps you build skills and evidence, and shows what roles expect. It doesn't guarantee employment, promotion or certification.</p></details>
+      <details><summary>Who reviews assessments and evidence?</summary><p>Authorised ETEN assessors, using versioned rubrics for each domain. You can challenge an outcome you think is wrong.</p></details>
+      <details><summary>Is the ETEN skill level a certification?</summary><p>No. It's an ETEN framework, not a vendor certification. Vendor credentials are only shown when they're verified through an authorised source.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2>Your next role starts with a clear map</h2>
+    <p>Set up your development profile in minutes and get your first recommendations today.</p>
+    <div class="ctas">
+      <a class="btn btn-gold" href="{{APP}}#career">Join ETEN</a>
+      <a class="btn btn-line" href="{{APP}}#career--paths">Explore career paths</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="logo" href="#top"><img src="data:image/png;base64,{{LOGO}}" alt="Expervia Technologies" width="122" height="30"><span>ETEN</span></a>
+    <nav aria-label="Footer">
+      <a href="#how">How it works</a><a href="#paths">Career paths</a><a href="#faq">FAQ</a><a href="{{APP}}#career">Sign in</a>
+    </nav>
+    <span>© 2026 Expervia Technologies Limited</span>
+  </div>
+</footer>
+</body>
+</html>
