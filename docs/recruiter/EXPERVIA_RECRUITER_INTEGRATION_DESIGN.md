@@ -14,7 +14,7 @@
 | Area | Current state in this repo | What Recruiter does with it |
 |---|---|---|
 | Framework | Next.js 16 App Router, React 19, TypeScript. Thin pages under `src/app`, feature views under `src/features`, pure domain logic under `src/domain`. | Same app, same conventions. Recruiter adds `src/app/recruiter`, `src/features/recruiter`, `src/domain/recruiter`. |
-| Routing contract | `src/lib/nav.tsx` (`AppLink`, `useNav`, route table `R`) lets the same views run under Next routing or a hash router for the static preview. | Recruiter has its own route table `RR` in `src/lib/recruiterNav.ts` and uses the same `AppLink`/`useNav`. |
+| Routing contract | `src/lib/nav.tsx` (`AppLink`, `useNav`, route table `R`) lets the same views run under Next routing or a hash router for the static preview. | Recruiter has its own route table `RR` in `src/lib/recruiterNav.tsx` and uses the same `AppLink`/`useNav`. |
 | Layout | Root layout wrapped every page in the ETEN `AppShell`. | ETEN pages move into a route group `src/app/(eten)/` that keeps the ETEN shell. URLs do not change. `/recruiter` gets its own layout and shell. |
 | Authentication | `src/server/auth.ts` is a stub that fails closed in production until wired to ETEN's real session. | Recruiter API routes call the **same** `getSessionUser()`. Recruiter adds role assignments on top; it never creates its own login. |
 | Data model | Additive PostgreSQL migration `db/migrations/001_*` (`ti_*` tables keyed by ETEN `member_id`). | `002_recruiter` adds `rc_*` tables only, keyed to the same member/user ID and to `ti_skill`. Nothing is copied or altered. |
@@ -59,7 +59,8 @@ Layers A and B have their own presentation (Recruiter brand, navigation and shel
 |---|---|---|---|
 | `/recruiter` | Everyone | Public | Homepage: hero, value proposition, solutions for employers, candidates and consultants, how it works, talent intelligence, services, opportunities, CTAs, footer. |
 | `/recruiter/jobs` | Everyone | Public | Published vacancies only. Draft, paused and closed vacancies are never public. |
-| `/recruiter/employers`, `/recruiter/candidates` | Everyone | Public | Audience landing pages (in the preview these are sections of the homepage, anchored). |
+| `/recruiter/employers`, `/recruiter/candidates` | Everyone | Public | Audience landing pages, with illustrative plans on the employers page. |
+| `/recruiter/jobs/[id]` | Everyone | Public; applying needs sign-in | Shareable job page. |
 | `/recruiter/services` | Organisations | Public form; submission creates a lead | "Request Recruitment Services". |
 | `/recruiter/sign-in` | Everyone | – | Single sign-in through the shared identity provider; then routes by role. |
 | `/recruiter/employer`, `…/vacancies`, `…/pipeline`, `…/talent` | Employer admin, recruiter, hiring manager | Session + org membership | Every query is filtered by the caller's `organisation_id`. |
@@ -139,7 +140,7 @@ export function proxy(req: NextRequest) {
 
 ### 6.2 New tables (additive, `db/migrations/002_recruiter.up.sql`)
 
-`rc_organisation`, `rc_organisation_member`, `rc_staff_role`, `rc_plan` (configurable plans, no hard-coded prices), `rc_vacancy`, `rc_vacancy_competency` (→ `ti_skill`), `rc_application`, `rc_stage_event`, `rc_interview`, `rc_scorecard`, `rc_discovery_consent`, `rc_invitation`, `rc_disclosure_event`, `rc_engagement`, `rc_shortlist`, `rc_audit_event`. All reference the existing member/user table by ID. The down migration drops only these tables.
+`rc_plan` (configurable plans, no hard-coded prices), `rc_organisation`, `rc_organisation_member`, `rc_staff_role`, `rc_vacancy` (→ `ti_career_role` template), `rc_vacancy_competency` (→ `ti_skill`), `rc_application` (idempotency key, one active application per candidate and vacancy), `rc_stage_event` (rejection requires a reason), `rc_application_note`, `rc_interview`, `rc_scorecard`, `rc_discovery_consent`, `rc_consent_history`, `rc_invitation`, `rc_disclosure_event`, `rc_service_request`, `rc_engagement`, `rc_engagement_vacancy`, `rc_shortlist`, `rc_audit_event`. Up and down migrations were applied and rolled back twice on PostgreSQL 16 together with `001`. All reference the existing member/user table by ID. The down migration drops only these tables.
 
 ### 6.3 Consent-first discovery
 
@@ -165,7 +166,7 @@ Recruiter routes live in the same app under `/api/recruiter/*`. This change adds
 | *(later)* `POST /api/recruiter/applications/:id/stage` | Employer role + org scope | Validated transition, writes `rc_stage_event`. |
 | *(later)* `PUT /api/recruiter/me/consent` | Candidate | Grant, change or withdraw discovery consent. |
 
-Service interfaces are in `src/services/recruiterApi.ts`, next to the existing `src/services/api.ts`, and are implemented against the same database.
+`src/server/recruiterSession.ts` turns the shared ETEN session into a Recruiter principal. Service interfaces are in `src/services/recruiterApi.ts`, next to the existing `src/services/api.ts`, and are implemented against the same database.
 
 ---
 
@@ -195,3 +196,27 @@ Service interfaces are in `src/services/recruiterApi.ts`, next to the existing `
 3. Approve the discovery consent wording and the two disclosure scopes, after Nigeria Data Protection Act review.
 4. Confirm pilot pricing and whether subscriptions are in scope for the pilot.
 5. Name the owner of Recruitment Services operations (consultant assignment, client contracts).
+
+---
+
+## 10. Where things are in the code
+
+| Concern | Files |
+|---|---|
+| Routes (Next.js) | `src/app/recruiter/**` (one thin page per route), `src/app/recruiter/layout.tsx`, `providers.tsx`, `recruiter.css` |
+| ETEN routes (unchanged URLs) | `src/app/(eten)/career/**`, `src/app/(eten)/admin/**`, `src/app/(eten)/layout.tsx` |
+| Views | `src/features/recruiter/` — `RecruiterShell`, `PublicViews`, `EmployerViews`, `CandidateViews`, `ConsultantViews`, `common`, `routes` |
+| Domain rules | `src/domain/recruiter/` — `types`, `pipeline`, `consent`, `matching`, `permissions`, `vacancy` |
+| Demo state | `src/state/recruiterStore.tsx` (reads candidate skills from the shared `src/state/store.tsx`) |
+| Sample data | `src/data/recruiter/sample.ts` (all fictional, labelled on screen) |
+| Backend seams | `src/services/recruiterApi.ts`, `src/server/recruiterSession.ts`, `src/app/api/recruiter/**` |
+| Database | `db/migrations/002_recruiter.up.sql` / `.down.sql` |
+| Tests | `tests/recruiter.test.ts` |
+| Preview | `src/preview/recruiter.tsx` → `preview-dist/recruiter/index.html` |
+
+## 11. Trying the preview
+
+1. Open `/recruiter/`. Sign in as **Candidate** and open *Privacy & discovery*: discovery is off, so employers cannot find Adaeze.
+2. Turn discovery on. Switch the workspace to **Employer**, open *Talent discovery*: Adaeze now appears. Invite her.
+3. Switch to **Candidate**, open *Applications & invitations*, accept. Switch to **Employer**: she is in the pipeline, and the disclosure is logged on her privacy page.
+4. Open `/app/` (ETEN), change one of Adaeze's skills, and reload Recruiter: her profile and match change, because both read the same record.
