@@ -110,36 +110,53 @@ function PublicLayout({ children }: { children: ReactNode }) {
   );
 }
 
+const MAIN = 'https://experviatechnologies.com';
+const MAIN_LINKS: { title: string; links: [string, string][] }[] = [
+  { title: 'Company', links: [['About Us', `${MAIN}/about`], ['Where We Work', `${MAIN}/africa`], ['Careers', `${MAIN}/#careers`], ['Blog', `${MAIN}/blog`], ['Newsroom', `${MAIN}/#newsroom`], ['Events', `${MAIN}/events`], ['Contact', `${MAIN}/contact`]] },
+  { title: 'Community', links: [['ETEN Expert Network', `${MAIN}/join-eten`], ['Women in Tech', `${MAIN}/women-in-tech`], ['Mentorship', 'https://mentorship.experviatechnologies.com'], ['Member sign in', `${MAIN}/signin`]] },
+  { title: 'Legal', links: [['Privacy Policy', `${MAIN}/#privacy`], ['Terms of Service', `${MAIN}/#terms`], ['Compliance', `${MAIN}/#compliance`], ['Security Architecture', `${MAIN}/#security`], ['Cookie Policy', `${MAIN}/#cookies`]] },
+];
+
 function PublicFooter() {
   const eco = useEcosystem();
   return (
     <footer className="rc-foot">
       <div className="rc-wrap">
-        <div className="rc-foot-grid">
-          <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
+        <div className="rc-foot-top">
+          <div className="rc-foot-brand">
             <span className="rc-mark"><img src={logoSrc} alt="Expervia Technologies" width={114} height={28} /><span className="rc-mark-word"><span className="rc-mark-dot" aria-hidden="true" />Recruiter</span></span>
-            <p style={{ maxWidth: '30em' }}>Expervia Recruiter is a recruitment platform and managed recruitment service from Expervia Technologies Limited, powered by ETEN Talent Intelligence.</p>
+            <span className="rc-foot-sub">Expervia Technologies · Expert Network · ETEN</span>
+            <p>Empowering Africa&apos;s digital future through strategic innovation, enterprise technology and security-first managed services. Expervia Recruiter is our recruitment platform and managed recruitment service, powered by ETEN Talent Intelligence.</p>
+            <div className="rc-foot-badges" aria-label="Partnerships"><span>Microsoft AI Cloud Partner</span><span>Microsoft Cloud Solutions Partner</span><span>Huawei Enterprise Partner</span></div>
           </div>
-          <div><h4>Product</h4><ul>
-            <li><AppLink href={RR.home}>About Expervia Recruiter</AppLink></li>
+          <div className="rc-foot-join">
+            <h4>Become a member</h4>
+            <p>Apply through the official ETEN registration page.</p>
+            <a className="btn btn-mint" href={`${MAIN}/join`} rel="noopener">Join ETEN <Icon name="arrow" size={16} /></a>
+            <div className="rc-foot-contact">
+              <a href="mailto:info@experviatechnologies.com">info@experviatechnologies.com</a>
+              <a href="tel:+2349072241432">+234 907 224 1432</a>
+              <a href="tel:+2348060335189">+234 806 033 5189</a>
+            </div>
+          </div>
+        </div>
+        <nav className="rc-foot-grid" aria-label="Footer">
+          <div><h4>Expervia Recruiter</h4><ul>
             <li><AppLink href={RR.employers}>For Employers</AppLink></li>
             <li><AppLink href={RR.candidates}>For Candidates</AppLink></li>
             <li><AppLink href={RR.jobs}>Find Jobs</AppLink></li>
-          </ul></div>
-          <div><h4>Services</h4><ul>
             <li><AppLink href={RR.services}>Recruitment Services</AppLink></li>
-            <li><AppLink href={RR.services}>Contact</AppLink></li>
+            <li><a href={eco.etenHome}>ETEN Talent Intelligence</a></li>
             <li><AppLink href={RR.signIn}>Sign in</AppLink></li>
           </ul></div>
-          <div><h4>Expervia ecosystem</h4><ul>
-            <li><a href="https://experviatechnologies.com" rel="noopener">Expervia Technologies</a></li>
-            <li><a href={eco.etenHome}>ETEN Talent Intelligence</a></li>
-            <li className="soon" title="Being drafted with legal review">Privacy Policy (in legal review)</li>
-            <li className="soon" title="Being drafted with legal review">Terms of Service (in legal review)</li>
-          </ul></div>
-        </div>
+          {MAIN_LINKS.map((col) => (
+            <div key={col.title}><h4>{col.title}</h4><ul>
+              {col.links.map(([label, href]) => <li key={label}><a href={href} rel="noopener">{label}</a></li>)}
+            </ul></div>
+          ))}
+        </nav>
         <div className="rc-foot-base">
-          <span>© 2026 Expervia Technologies Limited. Preview build with sample data.</span>
+          <span>© 2026 Expervia Technologies. ETEN is an initiative of Expervia Technologies. Preview build with sample data.</span>
           <span>Lagos, Nigeria</span>
         </div>
       </div>

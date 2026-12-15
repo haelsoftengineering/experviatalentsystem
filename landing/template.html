@@ -197,10 +197,21 @@ details p{margin-top:10px;color:var(--ink2);font-size:15px}
 .cta h2{font-size:clamp(30px,4vw,48px);font-weight:800}
 .cta p{margin:16px auto 0;max-width:36em;font-size:18px;color:rgba(255,255,255,.85)}
 .cta .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
-footer{background:var(--navy);color:rgba(255,255,255,.7);font-size:14px;padding-block:40px}
-footer .wrap{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap;align-items:center}
-footer nav{display:flex;gap:18px;flex-wrap:wrap}
-footer a:hover{color:#fff}
+footer{background:var(--navy);color:rgba(255,255,255,.72);font-size:14px;padding-block:56px 28px}
+footer a:hover{color:var(--gold)}
+.ft-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:start}
+.ft-brand p{max-width:34em;margin-top:14px}
+.ft-sub{display:block;margin-top:6px;font-size:11.5px;font-weight:700;letter-spacing:.14em;color:var(--lav)}
+.ft-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ft-badges span{border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.ft-join{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:22px}
+.ft-join h4,.ft-cols h4{color:#fff;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 12px}
+.ft-join .btn{margin-top:14px;padding:10px 18px;font-size:14px}
+.ft-contact{display:grid;gap:4px;margin-top:18px}
+.ft-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:40px;padding-top:32px;border-top:1px solid rgba(255,255,255,.12)}
+.ft-cols ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ft-base{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:32px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);font-size:13px}
+@media(max-width:860px){.ft-top{grid-template-columns:1fr}.ft-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sample{font-size:12.5px;color:var(--muted);text-align:center;padding:10px 16px;background:#fff}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.mock{transform:none}}
 </style>
@@ -393,11 +404,39 @@ footer a:hover{color:#fff}
 
 <footer>
   <div class="wrap">
-    <a class="logo" href="#top"><img src="data:image/png;base64,{{LOGO}}" alt="Expervia Technologies" width="122" height="30"><span>ETEN</span></a>
-    <nav aria-label="Footer">
-      <a href="#how">How it works</a><a href="#paths">Career paths</a><a href="#faq">FAQ</a><a href="{{RECRUITER}}">Expervia Recruiter</a><a href="{{APP}}#career">Sign in</a>
+    <div class="ft-top">
+      <div class="ft-brand">
+        <a class="logo" href="#top"><img src="data:image/png;base64,{{LOGO}}" alt="Expervia Technologies" width="122" height="30"><span>ETEN</span></a>
+        <span class="ft-sub">EXPERT NETWORK · ETEN</span>
+        <p>Empowering Africa's digital future through strategic innovation, enterprise technology and security-first managed services.</p>
+        <div class="ft-badges" aria-label="Partnerships"><span>Microsoft AI Cloud Partner</span><span>Microsoft Cloud Solutions Partner</span><span>Huawei Enterprise Partner</span></div>
+      </div>
+      <div class="ft-join">
+        <h4>Become a member</h4>
+        <p>Apply through the official ETEN registration page.</p>
+        <a class="btn btn-gold" href="https://experviatechnologies.com/join" rel="noopener">Join ETEN →</a>
+        <div class="ft-contact">
+          <a href="mailto:info@experviatechnologies.com">info@experviatechnologies.com</a>
+          <a href="tel:+2349072241432">+234 907 224 1432</a>
+          <a href="tel:+2348060335189">+234 806 033 5189</a>
+        </div>
+      </div>
+    </div>
+    <nav class="ft-cols" aria-label="Footer">
+      <div><h4>Talent Intelligence</h4><ul>
+        <li><a href="#how">How it works</a></li><li><a href="#paths">Career paths</a></li><li><a href="#faq">FAQ</a></li><li><a href="{{RECRUITER}}">Expervia Recruiter</a></li><li><a href="{{APP}}#career">Sign in</a></li>
+      </ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="https://experviatechnologies.com/about" rel="noopener">About Us</a></li><li><a href="https://experviatechnologies.com/africa" rel="noopener">Where We Work</a></li><li><a href="https://experviatechnologies.com/#careers" rel="noopener">Careers</a></li><li><a href="https://experviatechnologies.com/blog" rel="noopener">Blog</a></li><li><a href="https://experviatechnologies.com/#newsroom" rel="noopener">Newsroom</a></li><li><a href="https://experviatechnologies.com/events" rel="noopener">Events</a></li><li><a href="https://experviatechnologies.com/contact" rel="noopener">Contact</a></li>
+      </ul></div>
+      <div><h4>Community</h4><ul>
+        <li><a href="https://experviatechnologies.com/join-eten" rel="noopener">ETEN Expert Network</a></li><li><a href="https://experviatechnologies.com/women-in-tech" rel="noopener">Women in Tech</a></li><li><a href="https://mentorship.experviatechnologies.com" rel="noopener">Mentorship</a></li><li><a href="https://experviatechnologies.com/signin" rel="noopener">Member sign in</a></li>
+      </ul></div>
+      <div><h4>Legal</h4><ul>
+        <li><a href="https://experviatechnologies.com/#privacy" rel="noopener">Privacy Policy</a></li><li><a href="https://experviatechnologies.com/#terms" rel="noopener">Terms of Service</a></li><li><a href="https://experviatechnologies.com/#compliance" rel="noopener">Compliance</a></li><li><a href="https://experviatechnologies.com/#security" rel="noopener">Security Architecture</a></li><li><a href="https://experviatechnologies.com/#cookies" rel="noopener">Cookie Policy</a></li>
+      </ul></div>
     </nav>
-    <span>© 2026 Expervia Technologies Limited</span>
+    <div class="ft-base"><span>© 2026 Expervia Technologies. ETEN is an initiative of Expervia Technologies.</span><span>Lagos, Nigeria</span></div>
   </div>
 </footer>
 </body>
