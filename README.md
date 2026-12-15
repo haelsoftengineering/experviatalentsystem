@@ -23,6 +23,16 @@ Use the **View as** selector in the top bar to switch between *Member*, *Skills 
 
 The API routes (`/api/...`) fail closed in production builds until they are wired to ETEN authentication. To try them locally with `next start`, set `ETEN_DEMO_MODE=1`.
 
+### Deploying the preview to Cloudflare Workers
+
+`wrangler.jsonc` serves `preview-dist/` as static assets. In Cloudflare (Workers → connect this GitHub repo):
+
+- Build command: `npm run preview:build`
+- Deploy command: `npx wrangler deploy`
+- Environment variable: `NODE_VERSION` = `22`
+
+The `name` in `wrangler.jsonc` must match the Worker's name in the dashboard. This deploys the click-through preview, not the Next.js server or API routes.
+
 ## 2. What's included (PRD coverage)
 
 | PRD module | Where | Notes |
