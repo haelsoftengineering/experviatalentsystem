@@ -6,15 +6,24 @@ A standalone Next.js implementation of the **ETEN Talent Intelligence & Career D
 
 ---
 
+## Expervia Recruiter (new product on the same platform)
+
+Expervia Recruiter is an independent recruitment product with its own homepage, brand and navigation, built in this same app and sharing its identity, data and Talent Intelligence logic. It lives at **`/recruiter`** (preview: `/recruiter/`), and can later be served at `recruiter.experviatechnologies.com` by a host rewrite.
+
+* Design: [`docs/recruiter/EXPERVIA_RECRUITER_INTEGRATION_DESIGN.md`](docs/recruiter/EXPERVIA_RECRUITER_INTEGRATION_DESIGN.md) (routes, authentication, shared backend, subdomain, data ownership, consent).
+* Public site: homepage, For Employers, For Candidates, Find Jobs, job pages, Recruitment Services request, sign-in.
+* Dashboards: employer (overview, vacancies, post a job from an ETEN role, ATS pipeline, consent-based talent discovery, team and plan), candidate (profile from the ETEN record, opportunities with explainable match, applications and invitations, privacy and discovery consent) and consultant (engagements, shortlists, service requests).
+* ETEN pages moved into the `src/app/(eten)` route group so they keep the ETEN shell. Their URLs did not change.
+
 ## 1. Quick start
 
 ```bash
 npm install
 npm run dev          # http://localhost:3000  → redirects to /career
-npm test             # 33 unit tests (domain logic, policy, integration rules)
+npm test             # 46 unit tests (domain logic, policy, integration rules, Recruiter)
 npm run typecheck
 npm run build        # production build
-npm run preview:build  # single-file click-through preview → preview-dist/index.html
+npm run preview:build  # click-through previews → preview-dist/ (home /, ETEN app /app/, Recruiter /recruiter/)
 ```
 
 Requirements: Node.js 20+.
