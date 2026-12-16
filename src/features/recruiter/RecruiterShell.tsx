@@ -27,9 +27,13 @@ const APP_NAV: Record<Workspace, { href: string; label: string; icon: string }[]
     { href: RR.employer, label: 'Overview', icon: 'home' },
     { href: RR.employerVacancies, label: 'Job vacancies', icon: 'briefcase' },
     { href: RR.employerPostJob, label: 'Post a job', icon: 'plus' },
+    { href: RR.employerTalent, label: 'Find talent', icon: 'search' },
+    { href: RR.employerInvitations, label: 'Invitations', icon: 'send' },
     { href: RR.employerPipeline, label: 'Candidate pipeline', icon: 'funnel' },
-    { href: RR.employerTalent, label: 'Talent discovery', icon: 'search' },
-    { href: RR.employerTeam, label: 'Team & subscription', icon: 'users' },
+    { href: RR.employerInterviews, label: 'Interviews', icon: 'calendar' },
+    { href: RR.employerDecisions, label: 'Hiring decisions', icon: 'handshake' },
+    { href: RR.employerOutcomes, label: 'Outcomes', icon: 'chart' },
+    { href: RR.employerTeam, label: 'Organisation & team', icon: 'users' },
   ],
   candidate: [
     { href: RR.candidate, label: 'Overview', icon: 'home' },
@@ -191,15 +195,18 @@ function AppLayout({ ws, children }: { ws: Workspace; children: ReactNode }) {
   const { path, go } = useNav();
   const { s, signIn, signOut, reset } = useRecruiter();
   const eco = useEcosystem();
+  const activeOrg = s.organisations.find((o) => o.id === s.activeOrgId);
+  const myOrgs = s.organisations.filter((o) => o.id === 'org-lumen' || o.adminName);
+  const wsTitle = ws === 'employer' && activeOrg ? activeOrg.name : WS_LABEL[ws].title;
   const nav = APP_NAV[ws];
   const on = (href: string) => (nav[0].href === href ? path === href : path === href || (path.startsWith(href + '/') && !nav.some((n) => n.href !== href && n.href.startsWith(href) && path.startsWith(n.href))));
   const signedIn = s.workspace === ws;
-  const switchTo = (w: Workspace) => { signIn(w); go(w === 'employer' ? RR.employer : w === 'candidate' ? RR.candidate : RR.consultant); };
+  const switchTo = (v: string) => { const [w, orgId] = v.split(':') as [Workspace, string?]; signIn(w, orgId); go(w === 'employer' ? RR.employer : w === 'candidate' ? RR.candidate : RR.consultant); };
   return (
     <div className="rc-app">
       <aside className="rc-side" aria-label="Workspace navigation">
         <Wordmark />
-        <div className="rc-ws"><small>{WS_LABEL[ws].sub}</small><b>{WS_LABEL[ws].title}</b></div>
+        <div className="rc-ws"><small>{WS_LABEL[ws].sub}</small><b>{wsTitle}</b></div>
         <nav className="rc-sidenav">
           {nav.map((n) => <AppLink key={n.href} href={n.href} className={on(n.href) ? 'on' : ''}><Icon name={n.icon} size={18} />{n.label}</AppLink>)}
         </nav>
@@ -217,12 +224,12 @@ function AppLayout({ ws, children }: { ws: Workspace; children: ReactNode }) {
           </nav>
         </div>
         <div className="rc-appbar">
-          <div className="rc-appbar-l"><Icon name="lock" size={14} /> Signed in with one Expervia account · {signedIn ? ACTOR[ws] : 'not signed in'}</div>
+          <div className="rc-appbar-l"><Icon name="lock" size={14} /> Signed in with one Expervia account · {signedIn ? (ws === 'employer' ? activeOrg?.adminName ?? ACTOR.employer : ACTOR[ws]) : 'not signed in'}</div>
           <div className="rc-appbar-r">
             <label className="toggle small"><span className="muted">Workspace</span>
-              <select className="sel" value={signedIn ? ws : ''} onChange={(e) => switchTo(e.target.value as Workspace)} aria-label="Switch demo workspace">
+              <select className="sel" value={signedIn ? (ws === 'employer' ? `employer:${s.activeOrgId}` : ws) : ''} onChange={(e) => switchTo(e.target.value)} aria-label="Switch demo workspace">
                 {!signedIn && <option value="">Choose…</option>}
-                <option value="employer">Employer · Lumen Ledger</option>
+                {myOrgs.map((o) => <option key={o.id} value={`employer:${o.id}`}>Employer · {o.name}</option>)}
                 <option value="candidate">Candidate · Adaeze Okafor</option>
                 <option value="consultant">Consultant · Expervia</option>
               </select>

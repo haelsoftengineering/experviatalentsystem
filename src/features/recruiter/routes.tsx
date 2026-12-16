@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { RecruiterHomeView, EmployersView, CandidatesView, JobsView, JobDetailView, ServicesView, SignInView } from './PublicViews';
 import { EmployerOverviewView, EmployerVacanciesView, PostJobView, PipelineView, TalentView, TeamView } from './EmployerViews';
 import { CandidateOverviewView, CandidateProfileView, CandidateJobsView, CandidateApplicationsView, CandidatePrivacyView } from './CandidateViews';
+import { RegisterOrganisationView, InvitationsView, InterviewsView, DecisionsView, OutcomesView } from './EmployerJourneyViews';
 import { ConsultantOverviewView, EngagementsView, ServiceRequestsView } from './ConsultantViews';
 
 export function recruiterRoute(path: string): ReactNode {
@@ -12,6 +13,11 @@ export function recruiterRoute(path: string): ReactNode {
   if (seg[0] === 'jobs' && seg[1]) return <JobDetailView key={seg[1]} id={seg[1]} />;
   switch (p) {
     case '/employers': return <EmployersView />;
+    case '/employers/register': return <RegisterOrganisationView />;
+    case '/employer/invitations': return <InvitationsView />;
+    case '/employer/interviews': return <InterviewsView />;
+    case '/employer/decisions': return <DecisionsView />;
+    case '/employer/outcomes': return <OutcomesView />;
     case '/candidates': return <CandidatesView />;
     case '/jobs': return <JobsView />;
     case '/services': return <ServicesView />;

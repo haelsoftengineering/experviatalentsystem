@@ -403,7 +403,7 @@ export function EmployersView() {
     <>
       <div className="rc-pagehead"><div className="rc-wrap"><p className="rc-kicker">For employers</p><h1>Hire technology talent with evidence, not guesswork.</h1>
         <p>Run your recruitment on Expervia Recruiter, discover professionals who chose to be found, and bring in our consultants when you need them.</p>
-        <div className="rc-ctas"><AppLink href={RR.employerPostJob} className="btn btn-mint btn-lg">Post a Job</AppLink><AppLink href={RR.employerTalent} className="btn btn-outline-light btn-lg">Find Talent</AppLink></div>
+        <div className="rc-ctas"><AppLink href={RR.employerRegister} className="btn btn-mint btn-lg">Register your organisation</AppLink><AppLink href={RR.employerPostJob} className="btn btn-outline-light btn-lg">Post a Job</AppLink><AppLink href={RR.employerTalent} className="btn btn-outline-light btn-lg">Find Talent</AppLink></div>
       </div></div>
       <Values />
       <HowItWorks />
@@ -490,7 +490,7 @@ export function ServicesView() {
 export function SignInView() {
   const { signIn } = useRecruiter();
   const { go } = useNav();
-  const enter = (w: Workspace) => { signIn(w); go(w === 'employer' ? RR.employer : w === 'candidate' ? RR.candidate : RR.consultant); };
+  const enter = (w: Workspace, orgId?: string) => { signIn(w, orgId); go(w === 'employer' ? RR.employer : w === 'candidate' ? RR.candidate : RR.consultant); };
   return (
     <>
       <div className="rc-pagehead"><div className="rc-wrap"><p className="rc-kicker">Sign in</p><h1>One Expervia account for ETEN and Recruiter</h1><p>If you are an ETEN member, sign in with the account you already have. Employers and consultants use the same sign-in, with their own workspace.</p></div></div>
@@ -499,12 +499,12 @@ export function SignInView() {
           <h2>Continue with your Expervia account</h2>
           <p className="muted small">In production this button hands you to ETEN’s existing sign-in and brings you back here. No separate Recruiter password is created.</p>
           <button className="btn btn-primary" onClick={() => enter('candidate')}><Icon name="lock" size={16} /> Continue with Expervia account</button>
-          <p className="muted small">New employer? Your organisation account is created in the same identity system, without ETEN community access unless you join.</p>
+          <p className="muted small">New employer? <AppLink href={RR.employerRegister} className="link-rc">Register your organisation</AppLink>. Your organisation account is created in the same identity system, without ETEN community access unless you join.</p>
         </section>
         <div>
           <h2 style={{ marginBottom: 12 }}>Preview: choose a demo persona</h2>
           <div className="rc-signin-grid">
-            <button className="rc-persona" onClick={() => enter('employer')}><span className="rc-entry-ico"><Icon name="building" /></span><b>Employer</b><span className="muted small">Chioma Eze, employer administrator at Lumen Ledger (sample fintech)</span></button>
+            <button className="rc-persona" onClick={() => enter('employer', 'org-lumen')}><span className="rc-entry-ico"><Icon name="building" /></span><b>Employer</b><span className="muted small">Chioma Eze, employer administrator at Lumen Ledger (sample fintech)</span></button>
             <button className="rc-persona" onClick={() => enter('candidate')}><span className="rc-entry-ico"><Icon name="user" /></span><b>Candidate</b><span className="muted small">Adaeze Okafor, ETEN member. Same person and skills record as the ETEN Talent Intelligence preview.</span></button>
             <button className="rc-persona" onClick={() => enter('consultant')}><span className="rc-entry-ico"><Icon name="handshake" /></span><b>Recruitment consultant</b><span className="muted small">Tobi Adebayo, Expervia Recruitment Services</span></button>
           </div>
