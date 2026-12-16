@@ -222,7 +222,7 @@ export function RegisterOrganisationView() {
     <>
       <div className="rc-pagehead"><div className="rc-wrap"><p className="rc-kicker">For employers</p><h1>Register your organisation</h1><p>Three short steps. You will see who could fit your first role before you post anything. No payment is taken during the pilot.</p></div></div>
       <div className="rc-pagebody"><div className="rc-wrap">
-        <ol className="rc-steps" aria-label="Registration steps">
+        <ol className="rc-regsteps" aria-label="Registration steps">
           {STEPS.map((t, i) => <li key={t} className={i === step ? 'on' : i < step ? 'done' : ''} aria-current={i === step ? 'step' : undefined}><span>{i < step ? <Icon name="check" size={13} /> : i + 1}</span>{t}</li>)}
         </ol>
         <div className="grid g-3-2" style={{ marginTop: 18 }}>
