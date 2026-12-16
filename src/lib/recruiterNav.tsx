@@ -33,8 +33,11 @@ export const RR = {
   consultantRequests: `${B}/consultant/requests`,
 };
 
-/** Links into the ETEN Talent Intelligence product. Next app: real paths. Static preview: /app/#… */
-export interface EcosystemLinks { eten: (path: string) => string; etenHome: string }
+/**
+ * Links into the ETEN Talent Intelligence product. Next app: real paths. Static preview: /app/#…
+ * `recruiterSite` is where Recruiter's static pages (Blog, Press) live: '/recruiter/', or '/' on its own subdomain.
+ */
+export interface EcosystemLinks { eten: (path: string) => string; etenHome: string; recruiterSite?: string }
 const Ctx = createContext<EcosystemLinks>({ eten: (p) => p, etenHome: '/' });
 export const EcosystemProvider = ({ value, children }: { value: EcosystemLinks; children: ReactNode }) => <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 export const useEcosystem = () => useContext(Ctx);

@@ -4,6 +4,7 @@ import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ALL_MARKETS, PRODUCTS, headTags, marketLinks, pageFile, robots, sitemap } from './seo/markets.mjs';
+import { buildNewsroom, loadContent } from './content/newsroom.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 
@@ -60,6 +61,7 @@ for (const m of ALL_MARKETS) {
 
 // Expervia Recruiter: its own product at /recruiter/ (later recruiter.experviatechnologies.com).
 const rc = await bundle('src/preview/recruiter.tsx');
+const rcBase = urls.recruiter ? '/' : '/recruiter/';
 const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 // One Recruiter home page per market: /recruiter/ (global, x-default), /recruiter/ng/ ... The app uses hash routes,
 // so the same bundle works under every folder. The #root fallback is crawlable text that React replaces on load.
@@ -73,18 +75,27 @@ ${headTags('recruiter', m, urls)}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>${rc.css}</style>
-<script>window.__EXPERVIA_MARKET__=${JSON.stringify({ code: m.code, name: m.countryCode ? m.name : 'Across Africa' })}</script></head>
+<script>window.__EXPERVIA_MARKET__=${JSON.stringify({ code: m.code, name: m.countryCode ? m.name : 'Across Africa' })};window.__EXPERVIA_RECRUITER_BASE__=${JSON.stringify(rcBase)}</script></head>
 <body><div id="root"><main style="padding:40px;font-family:system-ui;max-width:52em">
 <p>${esc(P.eyebrow(m))}</p>
 <h1>Find the Right Talent. Build Better Teams.</h1>
 <p>${esc(P.description(m))}</p>
-<p><a href="#jobs">Explore opportunities</a> · <a href="#employers">For employers</a> · <a href="#candidates">For candidates</a> · <a href="#services">Recruitment services</a></p>
+<p><a href="#jobs">Explore opportunities</a> · <a href="#employers">For employers</a> · <a href="#candidates">For candidates</a> · <a href="#services">Recruitment services</a> · <a href="${rcBase}blog/">Blog</a> · <a href="${rcBase}press/">Press</a></p>
 <nav aria-label="Choose your country">Expervia Recruiter in your country: ${marketLinks('recruiter', m, urls)}</nav>
 </main></div>
 <script>${rc.js}</script></body></html>`;
   await writeOut(pageFile('recruiter', m), rcHtml);
 }
-await writeOut('sitemap.xml', sitemap(urls, new Date().toISOString().slice(0, 10)));
+// Blog and Press for both products: static article pages from content/, RSS feeds and sitemap entries.
+// Posts marked `draft: true` are only built when SHOW_DRAFTS=1 (for reviewing them before publishing).
+const showDrafts = process.env.SHOW_DRAFTS === '1';
+const content = await loadContent(path.join(root, 'content'), { includeDrafts: showDrafts });
+const news = buildNewsroom(content, { urls, assets: '/assets/', year: new Date().getFullYear() });
+for (const f of news.files) await writeOut(f.file, f.content);
+for (const logoFile of ['logo-white.png', 'logo-color.png']) await writeOut(`assets/${logoFile}`, await readFile(path.join(root, 'src/assets', logoFile)));
+const count = (p, k) => content[p][k].length;
+console.log(`Blog & Press: ETEN ${count('eten', 'blog')} posts / ${count('eten', 'press')} releases, Recruiter ${count('recruiter', 'blog')} posts / ${count('recruiter', 'press')} releases${showDrafts ? ' (drafts included)' : ''}`);
+await writeOut('sitemap.xml', sitemap(urls, new Date().toISOString().slice(0, 10), news.sitemap));
 await writeOut('robots.txt', robots(urls));
 console.log(`International SEO: ${ALL_MARKETS.length} markets × 2 products, sitemap.xml, robots.txt (origin ${urls.site})`);
 console.log('preview-dist/recruiter/index.html (recruiter)', (rcHtml.length / 1024).toFixed(0) + ' KB');

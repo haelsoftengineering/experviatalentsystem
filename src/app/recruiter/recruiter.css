@@ -47,7 +47,7 @@
 .rc-signin { font-weight: 700; font-size: 14.5px; padding: 8px 10px; color: #fff; }
 .rc-menu-btn { display: none; background: none; border: 1px solid rgba(255,255,255,.3); color: #fff; border-radius: 10px; padding: 8px; }
 .rc-mobnav { display: none; }
-@media (max-width: 1080px) {
+@media (max-width: 1180px) {
   .rc-pubnav { display: none; }
   .rc-top .rc-wrap { justify-content: space-between; }
   .rc-menu-btn { display: inline-grid; place-items: center; }

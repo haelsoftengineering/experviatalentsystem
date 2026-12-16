@@ -35,7 +35,7 @@ function App() {
   }), [path]);
   return (
     <NavProvider value={nav}>
-      <EcosystemProvider value={{ eten: etenHash, etenHome: '/' }}>
+      <EcosystemProvider value={{ eten: etenHash, etenHome: '/', recruiterSite: (window as { __EXPERVIA_RECRUITER_BASE__?: string }).__EXPERVIA_RECRUITER_BASE__ ?? '/recruiter/' }}>
         <StoreProvider>
           <RecruiterStoreProvider>
             <RecruiterShell>{recruiterRoute(path)}</RecruiterShell>

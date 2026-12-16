@@ -136,13 +136,21 @@ export function marketLinks(product, current, urls) {
     : `<a href="${esc(pageUrl(product, m, urls))}" hreflang="${m.hreflang}">${esc(m.countryCode ? m.name : 'Global')}</a>`).join(' · ');
 }
 
-/** sitemap.xml with xhtml:link alternates for every page of both products. */
-export function sitemap(urls, lastmod) {
+/**
+ * sitemap.xml with xhtml:link alternates for every page of both products.
+ * `extra` adds single-language pages (Blog and Press articles) as { loc, lastmod }.
+ */
+export function sitemap(urls, lastmod, extra = []) {
   const entries = Object.keys(PRODUCTS).flatMap((product) => ALL_MARKETS.map((m) => [
     '  <url>',
     `    <loc>${esc(pageUrl(product, m, urls))}</loc>`,
     ...(lastmod ? [`    <lastmod>${lastmod}</lastmod>`] : []),
     ...alternates(product, urls).map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${esc(a.href)}"/>`),
+    '  </url>',
+  ].join('\n'))).concat(extra.map((e) => [
+    '  <url>',
+    `    <loc>${esc(e.loc)}</loc>`,
+    ...(e.lastmod ? [`    <lastmod>${e.lastmod}</lastmod>`] : []),
     '  </url>',
   ].join('\n')));
   return `<?xml version="1.0" encoding="UTF-8"?>
