@@ -5,7 +5,9 @@ import { Icon } from '@/components/icons';
 import { Card, Field, Modal, PageHead, Stat, Tabs, ProvenanceBadge, Empty } from '@/components/ui';
 import { AppLink, useNav } from '@/lib/nav';
 import { RR } from '@/lib/recruiterNav';
-import { useRecruiter, useSkillEvidence, RC_TODAY } from '@/state/recruiterStore';
+import { useEmployer, useRecruiter, useSkillEvidence, RC_TODAY } from '@/state/recruiterStore';
+import { CompetencyEditor, EvidenceGuide, HiringJourney, InviteTeamMember, JourneyMark, RequirementsModal, TalentPoolPreview, VerificationNotice } from './EmployerJourneyViews';
+import { summariseScorecards, RECOMMENDATION_LABEL } from '@/domain/recruiter/journey';
 import { isVerified } from '@/domain/proficiency';
 import { ACTIVE_STAGES, STAGES, checkTransition, nextStage, stageLabel } from '@/domain/recruiter/pipeline';
 import { scoped, type Principal } from '@/domain/recruiter/permissions';
@@ -20,14 +22,14 @@ import type { GithubSummary, SkillEvidence, Application, EmploymentType, Stage, 
 import type { ProficiencyLevel } from '@/domain/types';
 import { MatchPanel, RequireWorkspace, SampleTag, StagePill, VacancyMeta, candidateById, skillName, OrgBadge } from './common';
 
-/** The demo employer principal. In production this comes from the shared session + rc_organisation_member. */
-const EMPLOYER: Principal = { userId: 'u-chioma', role: 'employer_admin', organisationIds: [DEMO_ORG_ID] };
+/** The employer principal comes from useEmployer() (active organisation). In production: the shared session + rc_organisation_member. */
 const CONSULTANT: Principal = { userId: DEMO_CONSULTANT_ID, role: 'consultant', organisationIds: [], assignedOrganisationIds: ['org-savanna', 'org-orbit'] };
 
 function useEmployerData() {
   const { s } = useRecruiter();
-  const vacancies = useMemo(() => scoped(EMPLOYER, s.vacancies), [s.vacancies]);
-  const applications = useMemo(() => scoped(EMPLOYER, s.applications), [s.applications]);
+  const { principal } = useEmployer();
+  const vacancies = useMemo(() => scoped(principal, s.vacancies), [s.vacancies, principal]);
+  const applications = useMemo(() => scoped(principal, s.applications), [s.applications, principal]);
   return { vacancies, applications };
 }
 
@@ -42,13 +44,14 @@ function EmployerOverview() {
   const active = applications.filter((a) => !['hired', 'rejected', 'withdrawn'].includes(a.stage));
   const interviews = s.interviews.filter((i) => applications.some((a) => a.id === i.applicationId) && i.status === 'scheduled');
   const newApps = applications.filter((a) => a.stage === 'new');
-  const plan = PLANS.find((p) => p.id === ORGANISATIONS.find((o) => o.id === DEMO_ORG_ID)!.planId)!;
+  const { org, plan, actor } = useEmployer();
   return (
     <>
+      <VerificationNotice />
       <section className="rc-welcome">
         <div>
-          <p style={{ color: 'var(--rc-mint)', fontWeight: 700 }}>Lumen Ledger · employer workspace</p>
-          <h1>Good afternoon, Chioma</h1>
+          <p style={{ color: 'var(--rc-mint)', fontWeight: 700 }}>{org.name} · employer workspace</p>
+          <h1>Good afternoon, {actor.split(' ')[0]}</h1>
           <p style={{ marginTop: 8 }}>{newApps.length} new {newApps.length === 1 ? 'application needs' : 'applications need'} a first review, and {interviews.length} {interviews.length === 1 ? 'interview is' : 'interviews are'} coming up.</p>
           <div className="rc-welcome-act">
             <AppLink href={RR.employerPostJob} className="btn btn-mint"><Icon name="plus" size={16} /> Post a job</AppLink>
@@ -58,9 +61,10 @@ function EmployerOverview() {
         </div>
         <div className="rc-welcome-side">
           <span className="muted small">Plan</span><b>{plan.name} <span className="muted small">(pilot)</span></b>
-          <span className="muted small">{live.length} of {plan.activeVacancies} active vacancies used · talent discovery {plan.discovery}</span>
+          <span className="muted small">{live.length} of {plan.activeVacancies ?? 'unlimited'} active vacancies used · talent discovery {plan.discovery}</span>
         </div>
       </section>
+      <HiringJourney />
       <div className="stats">
         <Stat label="Published vacancies" value={live.length} note={`${vacancies.filter((v) => v.status === 'draft').length} draft`} tone="brand" />
         <Stat label="Active applications" value={active.length} note={`${newApps.length} new`} />
@@ -92,7 +96,7 @@ function EmployerOverview() {
       </div>
       <Card title="Recent activity" sub="Every recruitment action is recorded">
         <ul className="timeline">
-          {s.audit.filter((e) => e.organisationId === DEMO_ORG_ID).slice(0, 6).map((e) => (
+          {s.audit.filter((e) => e.organisationId === org.id).slice(0, 6).map((e) => (
             <li key={e.id}><span className="tl-dot"><Icon name="check" size={14} /></span><div><b className="small">{e.action.replace(/[._]/g, ' ')}</b><span className="muted small">{e.actor}{e.detail ? ` · ${e.detail}` : ''}</span><span className="tl-date">{new Date(e.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span></div></li>
           ))}
         </ul>
@@ -106,12 +110,15 @@ export function EmployerVacanciesView() { return <RequireWorkspace ws="employer"
 function Vacancies() {
   const { setVacancyStatus } = useRecruiter();
   const { vacancies, applications } = useEmployerData();
+  const { org } = useEmployer();
   const [tab, setTab] = useState<'all' | VacancyStatus>('all');
+  const [editing, setEditing] = useState<Vacancy | null>(null);
   const rows = vacancies.filter((v) => tab === 'all' || v.status === tab);
   const count = (st: VacancyStatus) => vacancies.filter((v) => v.status === st).length;
   return (
     <>
-      <PageHead kicker="Lumen Ledger" title="Job vacancies" lead="Only published vacancies appear on the public jobs page." actions={<AppLink href={RR.employerPostJob} className="btn btn-primary"><Icon name="plus" size={16} /> Post a job</AppLink>} />
+      <VerificationNotice />
+      <PageHead kicker={org.name} title="Job vacancies" lead="Only published vacancies appear on the public jobs page. Use Skills to change what each role requires." actions={<AppLink href={RR.employerPostJob} className="btn btn-primary"><Icon name="plus" size={16} /> Post a job</AppLink>} />
       <Tabs value={tab} onChange={setTab} items={[{ id: 'all', label: 'All', count: vacancies.length }, { id: 'published', label: 'Published', count: count('published') }, { id: 'draft', label: 'Drafts', count: count('draft') }, { id: 'paused', label: 'Paused', count: count('paused') }, { id: 'closed', label: 'Closed', count: count('closed') }]} />
       <Card>
         <div className="scroll"><table className="tbl stk">
@@ -125,6 +132,7 @@ function Vacancies() {
                 <td>{applications.filter((a) => a.vacancyId === v.id).length}</td>
                 <td>{v.closesAt ?? '—'}</td>
                 <td><div className="row-actions">
+                  <button className="btn btn-ghost btn-sm" onClick={() => setEditing(v)}>Skills ({v.competencies.filter((c) => c.required).length} required)</button>
                   {v.status !== 'published' && v.status !== 'closed' && <button className="btn btn-soft btn-sm" onClick={() => setVacancyStatus(v.id, 'published')}>Publish</button>}
                   {v.status === 'published' && <><AppLink href={RR.job(v.id)} className="btn btn-ghost btn-sm">Public page</AppLink><button className="btn btn-ghost btn-sm" onClick={() => setVacancyStatus(v.id, 'paused')}>Pause</button></>}
                   {(v.status === 'published' || v.status === 'paused') && <button className="btn btn-ghost btn-sm" onClick={() => setVacancyStatus(v.id, 'closed')}>Close</button>}
@@ -135,6 +143,7 @@ function Vacancies() {
         </table></div>
         {!rows.length && <Empty title="No vacancies here" />}
       </Card>
+      <RequirementsModal vacancy={editing} onClose={() => setEditing(null)} />
     </>
   );
 }
@@ -143,11 +152,11 @@ function Vacancies() {
 export function PostJobView() { return <RequireWorkspace ws="employer"><PostJob /></RequireWorkspace>; }
 function PostJob() {
   const { saveVacancy } = useRecruiter();
+  const { org, verified } = useEmployer();
   const { go } = useNav();
   const [templateId, setTemplateId] = useState('');
   const [f, setF] = useState({ title: '', summary: '', location: 'Lagos', arrangement: 'hybrid' as WorkArrangement, employmentType: 'full_time' as EmploymentType, experience: '', closesAt: '2027-02-28', salaryMin: '', salaryMax: '' });
   const [comps, setComps] = useState<VacancyCompetency[]>([]);
-  const [addSkill, setAddSkill] = useState('');
   const applyTemplate = (id: string) => {
     setTemplateId(id);
     const r = roleById(id);
@@ -169,11 +178,12 @@ function PostJob() {
   };
   return (
     <>
-      <PageHead kicker="Lumen Ledger" title="Post a job" lead="Start from an ETEN role so requirements use the same skills framework candidates are assessed against. You can change everything." />
+      <VerificationNotice />
+      <PageHead kicker={org.name} title="Post a job" lead="Start from a standard role and the skills are filled in for you, using the same framework candidates are assessed against. You can change everything." />
       <div className="grid g-3-2">
         <form className="stack" onSubmit={(e) => { e.preventDefault(); save('published'); }}>
           <Card title="1. Start from a role (optional)">
-            <Field label="ETEN Talent Intelligence role template" hint="Copies the role's competencies: core skills become required, supporting skills become preferred.">
+            <Field label="Standard role" hint="Copies the role's skills: core skills become required, supporting skills become preferred. Roles come from the ETEN skills framework.">
               <select className="inp" value={templateId} onChange={(e) => applyTemplate(e.target.value)}>
                 <option value="">Write my own requirements</option>
                 {ROLES.map((r) => <option key={r.id} value={r.id}>{r.title} ({r.stage})</option>)}
@@ -193,31 +203,11 @@ function PostJob() {
             </div>
             <Field label="Experience"><input className="inp" value={f.experience} onChange={(e) => setF({ ...f, experience: e.target.value })} /></Field>
           </Card>
-          <Card title="3. Skills and competencies" sub="Separate what is required from what is preferred. Avoid personal characteristics.">
-            {comps.length ? (
-              <ul className="rc-req">
-                {comps.map((c, i) => (
-                  <li key={c.skillId}>
-                    <span><b>{skillName(c.skillId)}</b>
-                      <span className="block" style={{ display: 'flex', gap: 8, marginTop: 6, flexWrap: 'wrap' }}>
-                        <select className="sel" value={c.targetLevel} onChange={(e) => setComps(comps.map((x, j) => (j === i ? { ...x, targetLevel: Number(e.target.value) as ProficiencyLevel } : x)))} aria-label="Target level">
-                          {[1, 2, 3, 4].map((l) => <option key={l} value={l}>L{l} {['Beginner', 'Intermediate', 'Advanced', 'Expert'][l - 1]}</option>)}
-                        </select>
-                        <select className="sel" value={c.required ? 'r' : 'p'} onChange={(e) => setComps(comps.map((x, j) => (j === i ? { ...x, required: e.target.value === 'r' } : x)))} aria-label="Required or preferred"><option value="r">Required</option><option value="p">Preferred</option></select>
-                      </span>
-                    </span>
-                    <button type="button" className="icon-btn" aria-label={`Remove ${skillName(c.skillId)}`} onClick={() => setComps(comps.filter((_, j) => j !== i))}><Icon name="x" size={16} /></button>
-                  </li>
-                ))}
-              </ul>
-            ) : <p className="muted small">No skills yet. Pick a role template or add skills below.</p>}
-            <div className="filters">
-              <select className="sel" value={addSkill} onChange={(e) => setAddSkill(e.target.value)} aria-label="Add a skill"><option value="">Add a skill…</option>{SKILLS.filter((k) => !comps.some((c) => c.skillId === k.id)).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</select>
-              <button type="button" className="btn btn-soft btn-sm" disabled={!addSkill} onClick={() => { setComps([...comps, { skillId: addSkill, targetLevel: 2, required: true }]); setAddSkill(''); }}>Add</button>
-            </div>
+          <Card title="3. Skills you need" sub="Separate what is required from what is preferred. Use skills, not personal characteristics.">
+            <CompetencyEditor value={comps} onChange={setComps} />
           </Card>
           <div className="row-actions" style={{ justifyContent: 'flex-start' }}>
-            <button className="btn btn-primary" disabled={!valid}><Icon name="globe" size={16} /> Publish vacancy</button>
+            <button className="btn btn-primary" disabled={!valid || !verified} title={verified ? undefined : 'Available once your organisation is verified'}><Icon name="globe" size={16} /> Publish vacancy</button>
             <button type="button" className="btn btn-ghost" disabled={!valid} onClick={() => save('draft')}>Save as draft</button>
             {!valid && <span className="muted small">Add a title, a summary and at least one required skill.</span>}
           </div>
@@ -225,13 +215,14 @@ function PostJob() {
         <aside className="stack">
           <Card title="Preview on the jobs page">
             <div className="rc-job" style={{ padding: 0, border: 0 }}>
-              <OrgBadge organisationId={DEMO_ORG_ID} />
+              <OrgBadge organisationId={org.id} />
               <h3>{f.title || 'Job title'}</h3>
               <p className="muted small">{f.summary || 'Your summary appears here.'}</p>
               <VacancyMeta v={{ location: f.location, arrangement: f.arrangement, employmentType: f.employmentType, salary: f.salaryMin && f.salaryMax ? { min: Number(f.salaryMin), max: Number(f.salaryMax), currency: 'NGN', period: 'month' } : undefined } as Vacancy} />
               <div className="chips">{comps.filter((c) => c.required).map((c) => <span key={c.skillId} className="chip chip-skill">{skillName(c.skillId)}</span>)}</div>
             </div>
           </Card>
+          <Card title="Who could you reach?"><TalentPoolPreview competencies={comps} compact /></Card>
           <p className="notice"><Icon name="info" size={18} /><span>Publishing needs the <b>publish vacancy</b> permission. Hiring managers can draft; administrators and recruiters publish.</span></p>
         </aside>
       </div>
@@ -250,6 +241,7 @@ function Pipeline() {
   const v = vacancies.find((x) => x.id === vid);
   const apps = applications.filter((a) => a.vacancyId === vid);
   const ev = useSkillEvidence();
+  const { org } = useEmployer();
   const selApp = apps.find((a) => a.id === sel);
   return (
     <>
@@ -282,8 +274,9 @@ function Pipeline() {
               );
             })}
           </div>
-          {selApp ? <ApplicationPanel key={selApp.id} app={selApp} vacancy={v} /> : <p className="muted small">Select a candidate to see their evidence, notes and history.</p>}
-          <p className="sample-note"><Icon name="info" size={13} /> Sample candidates. Only applications to Lumen Ledger vacancies are visible here: other organisations' data is isolated. {s.applications.length - applications.length} applications belong to other organisations.</p>
+          {selApp ? <><JourneyMark mark="evidence" /><ApplicationPanel key={selApp.id} app={selApp} vacancy={v} /></> : <p className="muted small">Select a candidate to see their evidence, notes and history.</p>}
+          <EvidenceGuide />
+          <p className="sample-note"><Icon name="info" size={13} /> Sample candidates. Only applications to {org.name} vacancies are visible here: other organisations' data is isolated. {s.applications.length - applications.length} applications belong to other organisations.</p>
         </>
       )}
     </>
@@ -301,6 +294,7 @@ function ApplicationPanel({ app, vacancy }: { app: Application; vacancy: Vacancy
   const [iv, setIv] = useState({ at: '2026-12-22T10:00', format: 'video' as 'video' | 'onsite' | 'phone' });
   const nxt = nextStage(app.stage);
   const history = s.stageEvents.filter((e) => e.applicationId === app.id);
+  const fb = summariseScorecards(s.interviews.filter((i) => i.applicationId === app.id).flatMap((i) => i.scorecards ?? []));
   const final = ['hired', 'rejected', 'withdrawn'].includes(app.stage);
   return (
     <div className="grid g-3-2">
@@ -322,6 +316,11 @@ function ApplicationPanel({ app, vacancy }: { app: Application; vacancy: Vacancy
             </div>
           )}
         </Card>
+        {fb.count > 0 && (
+          <Card title="Interview feedback" sub="From your panel's scorecards" action={<AppLink href={RR.employerInterviews} className="link-rc small">Interviews</AppLink>}>
+            <p className="small" style={{ margin: 0 }}><b>{fb.average}/4</b> average across {fb.count} {fb.count === 1 ? 'scorecard' : 'scorecards'} · {(Object.keys(fb.recommendations) as (keyof typeof fb.recommendations)[]).filter((r) => fb.recommendations[r]).map((r) => `${fb.recommendations[r]} ${RECOMMENDATION_LABEL[r].toLowerCase()}`).join(', ')}</p>
+          </Card>
+        )}
         <Card title="Internal notes" sub="Visible to your team only">
           <ul className="list compact">{app.notes.map((n, i) => <li key={i} className="small"><b>{n.by}</b> <span className="muted">· {n.at}</span><span className="block">{n.text}</span></li>)}{!app.notes.length && <li className="muted small">No notes yet.</li>}</ul>
           <form className="filters" onSubmit={(e) => { e.preventDefault(); if (note.trim()) { addNote(app.id, note.trim()); setNote(''); } }}>
@@ -352,11 +351,15 @@ function ApplicationPanel({ app, vacancy }: { app: Application; vacancy: Vacancy
 }
 
 /* ── Talent discovery (employer + consultant) ─────────────────────── */
+function EmployerTalent() {
+  const { principal } = useEmployer();
+  return <><JourneyMark mark="search" /><Talent principal={principal} /></>;
+}
 export function TalentView() {
   const { s, loaded } = useRecruiter();
   if (!loaded) return null;
   if (s.workspace === 'consultant') return <Talent principal={CONSULTANT} />;
-  return <RequireWorkspace ws="employer"><Talent principal={EMPLOYER} /></RequireWorkspace>;
+  return <RequireWorkspace ws="employer"><EmployerTalent /></RequireWorkspace>;
 }
 /** GitHub summaries: sample candidates from sample data; the shared ETEN member from their own connection in this browser. */
 const githubOf = (id: string): GithubSummary | undefined => {
@@ -450,16 +453,19 @@ function SkillChips({ skills }: { skills: SkillEvidence[] }) {
 /* ── Team & subscription ──────────────────────────────────────────── */
 export function TeamView() { return <RequireWorkspace ws="employer"><Team /></RequireWorkspace>; }
 function Team() {
-  const org = ORGANISATIONS.find((o) => o.id === DEMO_ORG_ID)!;
+  const { org, members, verified } = useEmployer();
   return (
     <>
-      <PageHead kicker="Lumen Ledger" title="Team and subscription" />
+      <VerificationNotice />
+      <PageHead kicker={org.name} title="Organisation and team" />
       <div className="grid g-2">
         <Card title="Organisation profile">
-          <dl className="rc-kv"><dt>Name</dt><dd>{org.name} <SampleTag>Sample</SampleTag></dd><dt>Industry</dt><dd>{org.industry}</dd><dt>Size</dt><dd>{org.sizeBand} people</dd><dt>Location</dt><dd>{org.location}</dd><dt>Verification</dt><dd><span className="pill pill-ok">Verified</span></dd></dl>
+          <dl className="rc-kv"><dt>Name</dt><dd>{org.name} {!org.adminName && <SampleTag>Sample</SampleTag>}</dd><dt>Industry</dt><dd>{org.industry}</dd><dt>Size</dt><dd>{org.sizeBand} people</dd><dt>Location</dt><dd>{org.location}</dd>{org.website && <><dt>Website</dt><dd>{org.website}</dd></>}<dt>Verification</dt><dd>{verified ? <span className="pill pill-ok">Verified</span> : <span className="pill pill-warn">Pending</span>}</dd><dt>Registered</dt><dd>{org.createdAt}</dd></dl>
         </Card>
         <Card title="Team members" sub="Each person signs in with their own Expervia account">
-          <ul className="list compact">{ORG_MEMBERS.map((m) => <li key={m.userId} className="list-row"><span className="rc-av">{m.name.split(' ').map((w) => w[0]).join('')}</span><div className="list-col grow"><b className="small">{m.name}</b><span className="muted small">{RECRUITER_ROLE_LABEL[m.role]}</span></div>{m.status === 'invited' && <span className="pill pill-warn">Invited</span>}</li>)}</ul>
+          <ul className="list compact">{members.map((m) => <li key={m.userId} className="list-row"><span className="rc-av">{m.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span><div className="list-col grow"><b className="small">{m.name}</b><span className="muted small">{RECRUITER_ROLE_LABEL[m.role]}</span></div>{m.status === 'invited' && <span className="pill pill-warn">Invited</span>}</li>)}</ul>
+          <InviteTeamMember />
+          <p className="muted small">Interviewers only see the candidates they interview. Hiring managers can draft vacancies but not publish them.</p>
         </Card>
       </div>
       <Card title="Plan" sub="Pilot pricing hypothesis. Payment processing is not switched on.">
@@ -468,4 +474,3 @@ function Team() {
     </>
   );
 }
-

@@ -12,7 +12,7 @@ Expervia Recruiter is an independent recruitment product with its own homepage, 
 
 * Design: [`docs/recruiter/EXPERVIA_RECRUITER_INTEGRATION_DESIGN.md`](docs/recruiter/EXPERVIA_RECRUITER_INTEGRATION_DESIGN.md) (routes, authentication, shared backend, subdomain, data ownership, consent).
 * Public site: homepage, For Employers, For Candidates, Find Jobs, job pages, Recruitment Services request, sign-in.
-* Dashboards: employer (overview, vacancies, post a job from an ETEN role, ATS pipeline, consent-based talent discovery, team and plan), candidate (profile from the ETEN record, opportunities with explainable match, applications and invitations, privacy and discovery consent) and consultant (engagements, shortlists, service requests).
+* Dashboards: employer (overview with a nine-step hiring checklist, organisation registration, vacancies and their required skills, post a job from an ETEN role, consent-based talent discovery, invitations, ATS pipeline, interviews and scorecards, hiring decisions and offers, recruitment outcomes, team and plan; see [`docs/recruiter/EMPLOYER_JOURNEY.md`](docs/recruiter/EMPLOYER_JOURNEY.md)), candidate (profile from the ETEN record, opportunities with explainable match, applications and invitations, privacy and discovery consent) and consultant (engagements, shortlists, service requests).
 * ETEN pages moved into the `src/app/(eten)` route group so they keep the ETEN shell. Their URLs did not change.
 
 ## AI agents (Career Coach and Talent Assistant)
@@ -24,10 +24,10 @@ Both products now have a Claude-powered assistant: the **ETEN Career Coach** for
 ```bash
 npm install
 npm run dev          # http://localhost:3000  → redirects to /career
-npm test             # 64 unit tests (domain logic, policy, integration rules, Recruiter, international SEO)
+npm test             # unit tests (domain logic, policy, integration rules, Recruiter, international SEO, Blog & Press, AI agents)
 npm run typecheck
 npm run build        # production build
-npm run preview:build  # click-through previews → preview-dist/ (home /, ETEN app /app/, Recruiter /recruiter/)
+npm run preview:build  # click-through previews → preview-dist/ (home /, ETEN app /app/, Recruiter /recruiter/, Blog & Press)
 ```
 
 Requirements: Node.js 20+.
@@ -44,7 +44,7 @@ The API routes (`/api/...`) fail closed in production builds until they are wire
 - Deploy command: `npx wrangler deploy`
 - Environment variable: `NODE_VERSION` = `22`
 
-The `name` in `wrangler.jsonc` must match the Worker's name in the dashboard. Also set `SITE_URL` (the live origin) so canonical, hreflang and sitemap URLs are correct; see [`docs/seo/INTERNATIONAL_SEO.md`](docs/seo/INTERNATIONAL_SEO.md) for the country pages, `sitemap.xml` and `robots.txt` the build produces. This deploys the public home page at `/` (from `landing/template.html`) and the click-through app at `/app/`. It does not deploy the Next.js server or its API routes; the Worker (`worker/index.ts`) serves only the agent endpoints (`/api/agent/*`, `/api/github/*`) on sample data. Add the `ANTHROPIC_API_KEY` secret to switch the agents on.
+The `name` in `wrangler.jsonc` must match the Worker's name in the dashboard. Also set `SITE_URL` (the live origin) so canonical, hreflang and sitemap URLs are correct; see [`docs/seo/INTERNATIONAL_SEO.md`](docs/seo/INTERNATIONAL_SEO.md) for the country pages, `sitemap.xml` and `robots.txt` the build produces. This deploys the public home page at `/` (from `landing/template.html`), the click-through app at `/app/`, and the Blog and Press pages for both products (from `content/`, see [`content/README.md`](content/README.md)). It does not deploy the Next.js server or its API routes; the Worker (`worker/index.ts`) serves only the agent endpoints (`/api/agent/*`, `/api/github/*`) on sample data. Add the `ANTHROPIC_API_KEY` secret to switch the agents on.
 
 ## 2. What's included (PRD coverage)
 
@@ -59,6 +59,7 @@ The `name` in `wrangler.jsonc` must match the Worker's name in the dashboard. Al
 | 6.7 Mentorship integration (MENTOR-001–005) | `/career/mentorship` | Explicit, per-section sharing switches; a preview of what the mentor sees; milestones linked to goals; feedback can be added to the portfolio if the member opts in. |
 | 6.8 Pods integration (POD-001–005) | `/career/pods` | Pod suggestions, development activities, linking activities to goals; Pod Leaders see aggregates only. |
 | 6.9 Admin & analytics (ADMIN-001–009) | `/admin/talent` | Aggregates by provenance, pathway adoption, assessment and Academy funnels, Pod participation (with fewer than 10 suppressed), freshness and definitions, CSV export, review queue, content versioning with SME sign-off, webhook replay demo, audit log. |
+| Platform analytics (Expervia) | `/admin/analytics`, `/api/admin/analytics` | Sign-ups, skill verifications and hires across ETEN Talent and Expervia Recruiter: period and country filters, change vs previous period, country cells under 10 suppressed, CSV export, and a live Recruiter pipeline that reuses the employer Outcomes calculation (`src/domain/platformAnalytics.ts`). Monthly figures are sample data. |
 | 13 AI safety | `src/features/career/CareerGuide.tsx`, `src/agent/` | "Explain my gaps" panel stays deterministic. The Career Coach (Claude) is labelled assistive, grounded through read-only tools, and cannot change levels. See `docs/agents/AGENTS.md`. |
 
 **Deliberately not built** (per PRD non-goals): authentication, registration, verification, LMS features, booking and payments, and a public recruitment marketplace.

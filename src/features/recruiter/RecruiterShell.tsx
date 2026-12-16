@@ -13,22 +13,28 @@ import type { Workspace } from '@/domain/recruiter/types';
 import { Wordmark, logoSrc } from './common';
 
 const PUBLIC_NAV = [
-  { href: RR.home, label: 'Home' },
-  { href: RR.employers, label: 'For Employers' },
-  { href: RR.candidates, label: 'For Candidates' },
-  { href: RR.jobs, label: 'Find Jobs' },
-  { href: RR.employerTalent, label: 'Find Talent' },
-  { href: RR.services, label: 'Recruitment Services' },
+  { href: RR.home, label: 'Home', short: 'Home' },
+  { href: RR.employers, label: 'For Employers', short: 'For Employers' },
+  { href: RR.candidates, label: 'For Candidates', short: 'For Candidates' },
+  { href: RR.jobs, label: 'Find Jobs', short: 'Find Jobs' },
+  { href: RR.employerTalent, label: 'Find Talent', short: 'Find Talent' },
+  { href: RR.services, label: 'Recruitment Services', short: 'Services' },
 ];
+// The wordmark already links home, so the desktop bar leaves Home out to make room for Blog and Press.
+const DESKTOP_NAV = PUBLIC_NAV.filter((n) => n.href !== RR.home);
 
 const APP_NAV: Record<Workspace, { href: string; label: string; icon: string }[]> = {
   employer: [
     { href: RR.employer, label: 'Overview', icon: 'home' },
     { href: RR.employerVacancies, label: 'Job vacancies', icon: 'briefcase' },
     { href: RR.employerPostJob, label: 'Post a job', icon: 'plus' },
+    { href: RR.employerTalent, label: 'Find talent', icon: 'search' },
+    { href: RR.employerInvitations, label: 'Invitations', icon: 'send' },
     { href: RR.employerPipeline, label: 'Candidate pipeline', icon: 'funnel' },
-    { href: RR.employerTalent, label: 'Talent discovery', icon: 'search' },
-    { href: RR.employerTeam, label: 'Team & subscription', icon: 'users' },
+    { href: RR.employerInterviews, label: 'Interviews', icon: 'calendar' },
+    { href: RR.employerDecisions, label: 'Hiring decisions', icon: 'handshake' },
+    { href: RR.employerOutcomes, label: 'Outcomes', icon: 'chart' },
+    { href: RR.employerTeam, label: 'Organisation & team', icon: 'users' },
   ],
   candidate: [
     { href: RR.candidate, label: 'Overview', icon: 'home' },
@@ -72,8 +78,15 @@ export function RecruiterShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Blog and Press are static pages built from content/ (scripts/content/newsroom.mjs), so they use plain links. */
+const useNewsLinks = () => {
+  const site = useEcosystem().recruiterSite ?? '/recruiter/';
+  return [{ href: `${site}blog/`, label: 'Blog' }, { href: `${site}press/`, label: 'Press' }];
+};
+
 function PublicLayout({ children }: { children: ReactNode }) {
   const { path } = useNav();
+  const news = useNewsLinks();
   const { s, signOut } = useRecruiter();
   const [open, setOpen] = useState(false);
   const home = s.workspace === 'employer' ? RR.employer : s.workspace === 'candidate' ? RR.candidate : s.workspace === 'consultant' ? RR.consultant : null;
@@ -84,7 +97,8 @@ function PublicLayout({ children }: { children: ReactNode }) {
         <div className="rc-wrap">
           <Wordmark />
           <nav className="rc-pubnav" aria-label="Expervia Recruiter">
-            {PUBLIC_NAV.map((n) => <AppLink key={n.href} href={n.href}>{n.label}</AppLink>)}
+            {DESKTOP_NAV.map((n) => <AppLink key={n.href} href={n.href}>{n.short}</AppLink>)}
+            {news.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           </nav>
           <div className="rc-top-act">
             {home ? (
@@ -103,6 +117,7 @@ function PublicLayout({ children }: { children: ReactNode }) {
         </div>
         <nav id="rc-mobnav" className={`rc-mobnav ${open ? 'open' : ''}`} aria-label="Expervia Recruiter mobile" onClick={() => setOpen(false)}>
           {PUBLIC_NAV.map((n) => <AppLink key={n.href} href={n.href}>{n.label}</AppLink>)}
+          {news.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           <AppLink href={home ?? RR.signIn}>{home ? 'My dashboard' : 'Sign in or get started'}</AppLink>
         </nav>
       </header>
@@ -121,6 +136,7 @@ const MAIN_LINKS: { title: string; links: [string, string][] }[] = [
 
 function PublicFooter() {
   const eco = useEcosystem();
+  const news = useNewsLinks();
   return (
     <footer className="rc-foot">
       <div className="rc-wrap">
@@ -148,6 +164,7 @@ function PublicFooter() {
             <li><AppLink href={RR.candidates}>For Candidates</AppLink></li>
             <li><AppLink href={RR.jobs}>Find Jobs</AppLink></li>
             <li><AppLink href={RR.services}>Recruitment Services</AppLink></li>
+            {news.map((n) => <li key={n.href}><a href={n.href}>{n.label}</a></li>)}
             <li><a href={eco.etenHome}>ETEN Talent Intelligence</a></li>
             <li><AppLink href={RR.signIn}>Sign in</AppLink></li>
           </ul></div>
@@ -180,15 +197,18 @@ function AppLayout({ ws, children }: { ws: Workspace; children: ReactNode }) {
   const { path, go } = useNav();
   const { s, signIn, signOut, reset } = useRecruiter();
   const eco = useEcosystem();
+  const activeOrg = s.organisations.find((o) => o.id === s.activeOrgId);
+  const myOrgs = s.organisations.filter((o) => o.id === 'org-lumen' || o.adminName);
+  const wsTitle = ws === 'employer' && activeOrg ? activeOrg.name : WS_LABEL[ws].title;
   const nav = APP_NAV[ws];
   const on = (href: string) => (nav[0].href === href ? path === href : path === href || (path.startsWith(href + '/') && !nav.some((n) => n.href !== href && n.href.startsWith(href) && path.startsWith(n.href))));
   const signedIn = s.workspace === ws;
-  const switchTo = (w: Workspace) => { signIn(w); go(w === 'employer' ? RR.employer : w === 'candidate' ? RR.candidate : RR.consultant); };
+  const switchTo = (v: string) => { const [w, orgId] = v.split(':') as [Workspace, string?]; signIn(w, orgId); go(w === 'employer' ? RR.employer : w === 'candidate' ? RR.candidate : RR.consultant); };
   return (
     <div className="rc-app">
       <aside className="rc-side" aria-label="Workspace navigation">
         <Wordmark />
-        <div className="rc-ws"><small>{WS_LABEL[ws].sub}</small><b>{WS_LABEL[ws].title}</b></div>
+        <div className="rc-ws"><small>{WS_LABEL[ws].sub}</small><b>{wsTitle}</b></div>
         <nav className="rc-sidenav">
           {nav.map((n) => <AppLink key={n.href} href={n.href} className={on(n.href) ? 'on' : ''}><Icon name={n.icon} size={18} />{n.label}</AppLink>)}
         </nav>
@@ -206,12 +226,12 @@ function AppLayout({ ws, children }: { ws: Workspace; children: ReactNode }) {
           </nav>
         </div>
         <div className="rc-appbar">
-          <div className="rc-appbar-l"><Icon name="lock" size={14} /> Signed in with one Expervia account · {signedIn ? ACTOR[ws] : 'not signed in'}</div>
+          <div className="rc-appbar-l"><Icon name="lock" size={14} /> Signed in with one Expervia account · {signedIn ? (ws === 'employer' ? activeOrg?.adminName ?? ACTOR.employer : ACTOR[ws]) : 'not signed in'}</div>
           <div className="rc-appbar-r">
             <label className="toggle small"><span className="muted">Workspace</span>
-              <select className="sel" value={signedIn ? ws : ''} onChange={(e) => switchTo(e.target.value as Workspace)} aria-label="Switch demo workspace">
+              <select className="sel" value={signedIn ? (ws === 'employer' ? `employer:${s.activeOrgId}` : ws) : ''} onChange={(e) => switchTo(e.target.value)} aria-label="Switch demo workspace">
                 {!signedIn && <option value="">Choose…</option>}
-                <option value="employer">Employer · Lumen Ledger</option>
+                {myOrgs.map((o) => <option key={o.id} value={`employer:${o.id}`}>Employer · {o.name}</option>)}
                 <option value="candidate">Candidate · Adaeze Okafor</option>
                 <option value="consultant">Consultant · Expervia</option>
               </select>

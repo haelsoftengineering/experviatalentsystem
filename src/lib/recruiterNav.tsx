@@ -23,6 +23,11 @@ export const RR = {
   employerPipeline: `${B}/employer/pipeline`,
   employerTalent: `${B}/employer/talent`,
   employerTeam: `${B}/employer/team`,
+  employerInvitations: `${B}/employer/invitations`,
+  employerInterviews: `${B}/employer/interviews`,
+  employerDecisions: `${B}/employer/decisions`,
+  employerOutcomes: `${B}/employer/outcomes`,
+  employerRegister: `${B}/employers/register`,
   candidate: `${B}/candidate`,
   candidateProfile: `${B}/candidate/profile`,
   candidateJobs: `${B}/candidate/opportunities`,
@@ -33,8 +38,11 @@ export const RR = {
   consultantRequests: `${B}/consultant/requests`,
 };
 
-/** Links into the ETEN Talent Intelligence product. Next app: real paths. Static preview: /app/#… */
-export interface EcosystemLinks { eten: (path: string) => string; etenHome: string }
+/**
+ * Links into the ETEN Talent Intelligence product. Next app: real paths. Static preview: /app/#…
+ * `recruiterSite` is where Recruiter's static pages (Blog, Press) live: '/recruiter/', or '/' on its own subdomain.
+ */
+export interface EcosystemLinks { eten: (path: string) => string; etenHome: string; recruiterSite?: string }
 const Ctx = createContext<EcosystemLinks>({ eten: (p) => p, etenHome: '/' });
 export const EcosystemProvider = ({ value, children }: { value: EcosystemLinks; children: ReactNode }) => <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 export const useEcosystem = () => useContext(Ctx);

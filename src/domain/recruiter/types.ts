@@ -29,6 +29,10 @@ export interface Organisation {
   verification: 'unverified' | 'pending' | 'verified';
   planId: string;
   createdAt: string;
+  /** Set when the organisation registered through Recruiter (not sample data). */
+  adminName?: string;
+  adminEmail?: string;
+  adminTitle?: string;
 }
 
 export interface OrganisationMember {
@@ -119,6 +123,46 @@ export interface Interview {
   format: 'video' | 'onsite' | 'phone';
   panel: string[];
   status: 'scheduled' | 'completed' | 'cancelled';
+  durationMins?: number;
+  /** Video link or on-site address. */
+  where?: string;
+  cancelReason?: string;
+  scorecards?: Scorecard[];
+}
+
+/** Interview feedback per panel member. Internal to the employer; candidates never see it. */
+export type ScoreRating = 1 | 2 | 3 | 4; // 1 not shown, 2 partly shown, 3 meets, 4 exceeds
+export type Recommendation = 'strong_yes' | 'yes' | 'no' | 'strong_no';
+export interface Scorecard {
+  interviewer: string;
+  ratings: { skillId: string; rating: ScoreRating }[];
+  recommendation: Recommendation;
+  notes: string;
+  submittedAt: string;
+}
+
+/** A recorded offer. A candidate becomes Hired only once they accept it. */
+export interface Offer {
+  id: string;
+  applicationId: string;
+  organisationId: string;
+  salary?: { amount: number; currency: 'NGN' | 'USD'; period: 'month' | 'year' };
+  startDate: string;
+  expiresAt: string;
+  status: 'extended' | 'accepted' | 'declined';
+  extendedAt: string;
+  respondedAt?: string;
+}
+
+/** Every hiring decision is a person's decision with a job-related reason (PRD 6.3, 6.11). */
+export interface HiringDecision {
+  id: string;
+  applicationId: string;
+  organisationId: string;
+  decision: 'advance' | 'offer' | 'hire' | 'reject' | 'offer_declined';
+  rationale: string;
+  decidedBy: string;
+  at: string;
 }
 
 /** Candidate-controlled discovery consent (Recruiter PRD 6.4, §11). Default: none. */
