@@ -401,3 +401,32 @@ textarea.inp { resize: vertical; }
 .sn-item, .gn-item, .tabs button, .seg-ctl button { flex: none; }
 @media (min-width: 701px) { .row-actions { flex-wrap: nowrap; } }
 @media (max-width: 760px) { .role-switch select { max-width: 120px; } .topbar-in { gap: 10px; } }
+
+/* Platform analytics (admin/analytics) */
+.section-head h2 { font-size: 19px; }
+.section-head p { margin-top: 4px; }
+.chart { display: grid; gap: 10px; margin-top: 12px; }
+.chart-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.chart-wrap { position: relative; }
+.chart-wrap svg { display: block; max-width: 100%; overflow: visible; }
+.chart .axis { font-size: 11px; fill: var(--muted); }
+.chart .grid-line { stroke: #eeebf5; stroke-width: 1; }
+.chart .crosshair { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .end-label { font-size: 12px; fill: var(--ink-2); }
+.chart .end-val { font-weight: 700; fill: var(--ink); }
+.chart-tip { position: absolute; top: 0; transform: translateX(-50%); background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow);
+  padding: 8px 10px; font-size: 12.5px; display: grid; gap: 4px; pointer-events: none; white-space: nowrap; z-index: 2; }
+.chart-tip span { display: flex; align-items: center; gap: 6px; }
+.chart-tip .num { margin-left: auto; padding-left: 12px; }
+.sw-line { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.mini-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.mini-stat { display: grid; gap: 2px; background: var(--bg); border-radius: 10px; padding: 10px 12px; }
+.mini-stat b { font-size: 18px; }
+.delta-up { color: var(--ok); font-weight: 600; }
+.delta-down { color: var(--bad); font-weight: 600; }
+.row-on td { background: var(--lav-2); }
+.pa-defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px 20px; margin: 12px 0 0; }
+.pa-defs dt { font-weight: 700; font-size: 14px; }
+.pa-defs dd { margin: 2px 0 0; }
+@media (max-width: 560px) { .mini-stats { grid-template-columns: minmax(0, 1fr); } }
+.stat-brand .delta-up { color: #8ff0d2; } .stat-brand .delta-down { color: #ffb4ab; }
