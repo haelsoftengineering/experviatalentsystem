@@ -3,8 +3,21 @@
 import { build } from 'esbuild';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { ALL_MARKETS, PRODUCTS, headTags, marketLinks, pageFile, robots, sitemap } from './seo/markets.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
+
+// International SEO: canonical, hreflang and sitemap URLs must be absolute, so they need the live origin.
+// Set SITE_URL (and RECRUITER_URL once recruiter.experviatechnologies.com is live) as build variables in Cloudflare.
+const DEFAULT_SITE = 'https://talent.experviatechnologies.com';
+const urls = { site: process.env.SITE_URL || DEFAULT_SITE, recruiter: process.env.RECRUITER_URL || '' };
+if (!process.env.SITE_URL) console.warn(`SITE_URL is not set; canonical and hreflang URLs use ${DEFAULT_SITE}`);
+const fill = (tpl, vars) => tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in vars ? vars[k] : m));
+const writeOut = async (rel, content) => {
+  const file = path.join(root, 'preview-dist', rel);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, content);
+};
 const bundle = async (entry) => {
   const res = await build({
     entryPoints: [path.join(root, entry)],
@@ -33,23 +46,47 @@ const html = `<!DOCTYPE html>
 await mkdir(path.join(root, 'preview-dist/app'), { recursive: true });
 await writeFile(path.join(root, 'preview-dist/app/index.html'), html);
 const logo = (await readFile(path.join(root, 'src/assets/logo-white.png'))).toString('base64');
-const landing = (await readFile(path.join(root, 'landing/template.html'), 'utf8')).replaceAll('{{LOGO}}', logo).replaceAll('{{APP}}', '/app/').replaceAll('{{RECRUITER}}', '/recruiter/');
-await writeFile(path.join(root, 'preview-dist/index.html'), landing);
+const template = await readFile(path.join(root, 'landing/template.html'), 'utf8');
+// One ETEN home page per market: / (global, x-default), /ng/, /gh/ ...
+let landingSize = 0;
+for (const m of ALL_MARKETS) {
+  const page = fill(template, {
+    LOGO: logo, APP: '/app/', RECRUITER: `/recruiter/${m.path}`, LANG: m.hreflang,
+    SEO_HEAD: headTags('eten', m, urls), EYEBROW: PRODUCTS.eten.eyebrow(m), MARKETS: marketLinks('eten', m, urls),
+  });
+  await writeOut(pageFile('eten', m), page);
+  landingSize = page.length;
+}
 
 // Expervia Recruiter: its own product at /recruiter/ (later recruiter.experviatechnologies.com).
 const rc = await bundle('src/preview/recruiter.tsx');
-const rcHtml = `<!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Expervia Recruiter · Find the Right Talent. Build Better Teams.</title>
-<meta name="description" content="Expervia Recruiter is an intelligent recruitment platform that connects organisations with qualified professionals through talent discovery, skills intelligence and smarter recruitment workflows.">
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+// One Recruiter home page per market: /recruiter/ (global, x-default), /recruiter/ng/ ... The app uses hash routes,
+// so the same bundle works under every folder. The #root fallback is crawlable text that React replaces on load.
+let rcHtml = '';
+for (const m of ALL_MARKETS) {
+  const P = PRODUCTS.recruiter;
+  rcHtml = `<!DOCTYPE html>
+<html lang="${m.hreflang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+${headTags('recruiter', m, urls)}
 <meta name="claude:search" content="Preview of Expervia Recruiter, a recruitment platform and managed recruitment service from Expervia Technologies powered by ETEN Talent Intelligence. Public homepage with employer, candidate and consultant entry points, published vacancies, recruitment services request form, and employer, candidate and consultant dashboards with an applicant tracking pipeline, consent-based talent discovery and explainable skills matching. Sample data throughout.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>${rc.css}</style></head>
-<body><div id="root"><p style="padding:40px;font-family:system-ui">Loading Expervia Recruiter…</p></div>
+<style>${rc.css}</style>
+<script>window.__EXPERVIA_MARKET__=${JSON.stringify({ code: m.code, name: m.countryCode ? m.name : 'Across Africa' })}</script></head>
+<body><div id="root"><main style="padding:40px;font-family:system-ui;max-width:52em">
+<p>${esc(P.eyebrow(m))}</p>
+<h1>Find the Right Talent. Build Better Teams.</h1>
+<p>${esc(P.description(m))}</p>
+<p><a href="#jobs">Explore opportunities</a> · <a href="#employers">For employers</a> · <a href="#candidates">For candidates</a> · <a href="#services">Recruitment services</a></p>
+<nav aria-label="Choose your country">Expervia Recruiter in your country: ${marketLinks('recruiter', m, urls)}</nav>
+</main></div>
 <script>${rc.js}</script></body></html>`;
-await mkdir(path.join(root, 'preview-dist/recruiter'), { recursive: true });
-await writeFile(path.join(root, 'preview-dist/recruiter/index.html'), rcHtml);
+  await writeOut(pageFile('recruiter', m), rcHtml);
+}
+await writeOut('sitemap.xml', sitemap(urls, new Date().toISOString().slice(0, 10)));
+await writeOut('robots.txt', robots(urls));
+console.log(`International SEO: ${ALL_MARKETS.length} markets × 2 products, sitemap.xml, robots.txt (origin ${urls.site})`);
 console.log('preview-dist/recruiter/index.html (recruiter)', (rcHtml.length / 1024).toFixed(0) + ' KB');
-console.log('preview-dist/index.html (home)', (landing.length / 1024).toFixed(0) + ' KB');
+console.log('preview-dist/index.html (home)', (landingSize / 1024).toFixed(0) + ' KB');
 console.log('preview-dist/app/index.html (app)', (html.length / 1024).toFixed(0) + ' KB');

@@ -29,12 +29,18 @@ export function RecruiterHomeView() {
   );
 }
 
+/** The market the static page was built for (set by scripts/build-preview.mjs); Nigeria in the Next.js app. */
+function marketName(): string {
+  const m = typeof window !== 'undefined' ? (window as { __EXPERVIA_MARKET__?: { name?: string } }).__EXPERVIA_MARKET__ : undefined;
+  return m?.name ?? 'Nigeria';
+}
+
 function Hero() {
   return (
     <section className="rc-hero">
       <div className="rc-wrap">
         <div>
-          <span className="rc-eyebrow"><Icon name="sparkles" size={15} /> Intelligent talent acquisition · Nigeria</span>
+          <span className="rc-eyebrow"><Icon name="sparkles" size={15} /> Intelligent talent acquisition · {marketName()}</span>
           <h1>Find the Right Talent. <em>Build Better Teams.</em></h1>
           <p className="lead">An intelligent recruitment platform that connects organisations with qualified professionals through talent discovery, skills intelligence and smarter recruitment workflows.</p>
           <p className="sub">From publishing vacancies and managing applications to discovering skills-validated professionals, Expervia Recruiter gives organisations the tools and support to hire with greater confidence.</p>
