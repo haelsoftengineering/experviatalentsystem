@@ -7,6 +7,13 @@
 - Members confirm what becomes public before sharing and can stop sharing at any time; the link then shows nothing about them.
 - The Cloudflare deploy now runs a small Worker (`worker/index.ts`) in front of the static preview and stores badges in a KV namespace that `wrangler deploy` creates. Additive migration `003_skill_badges` for ETEN's database. 11 new tests. See `docs/badges/SKILL_BADGES.md`.
 
+## 2026-12-16 — Platform analytics for ETEN Talent and Expervia Recruiter
+- New admin page **Platform Analytics** (`/admin/analytics`, preview `/app/#admin--analytics`), shown to ETEN Administrators in the top navigation.
+- Sign-ups (ETEN members, Recruiter candidates, employers), skill verifications (requested, approved, changes requested, approval rate) and hires (with the share whose required skills were all verified), for the last 3, 6 or 12 complete months, with change against the previous period.
+- Filters by platform and country; a by-country table that hides cells under 10; CSV export; table view for every chart; hover tooltips.
+- Live Recruiter pipeline across every employer, calculated with the same function as each employer's Outcomes page (funnel, time to hire, offer and invitation acceptance, sources, per-employer table).
+- `GET /api/admin/analytics?months=&market=` returns the same summary (admin only, fails closed in production). Monthly figures are sample data until the nightly aggregate is connected. 13 new tests.
+
 ## 2026-12-16 — The full employer journey in Expervia Recruiter
 - Employers can now go end to end: register an organisation, create a vacancy, define required skills, search consenting talent, review evidence, invite candidates, manage interviews, make hiring decisions and track outcomes.
 - New pages: Register your organisation (`/recruiter/employers/register`), Invitations, Interviews, Hiring decisions and Outcomes in the employer workspace. The overview opens with a nine-step hiring checklist that always shows the next step.

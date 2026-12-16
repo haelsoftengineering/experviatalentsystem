@@ -22,6 +22,7 @@ import { LearningView } from '@/features/learning/LearningView';
 import { MentorshipView } from '@/features/mentorship/MentorshipView';
 import { PodsView } from '@/features/pods/PodsView';
 import { AdminView } from '@/features/admin/AdminView';
+import { PlatformAnalyticsView } from '@/features/admin/PlatformAnalyticsView';
 
 // '/career/roles/cloud-engineer' <-> '#career--roles--cloud-engineer' (hash may only hold letters, digits, hyphens)
 const toHash = (p: string) => '#' + p.replace(/^\//, '').split('/').join('--');
@@ -29,7 +30,7 @@ const fromHash = (h: string) => (h.length > 1 ? '/' + h.slice(1).split('--').joi
 
 function route(path: string): ReactNode {
   const seg = path.split('/').filter(Boolean);
-  if (seg[0] === 'admin') return <AdminView />;
+  if (seg[0] === 'admin') return seg[1] === 'analytics' ? <PlatformAnalyticsView /> : <AdminView />;
   switch (seg[1]) {
     case 'paths': return seg[2] ? <PathwayView key={seg[2]} domainId={seg[2]} /> : <CareerPathsView />;
     case 'roles': return <RoleView key={seg[2]} roleId={seg[2]} />;
