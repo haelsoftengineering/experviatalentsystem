@@ -10,7 +10,7 @@ import { AppLink } from '@/lib/nav';
 import { RR, useEcosystem } from '@/lib/recruiterNav';
 import { useStore } from '@/state/store';
 import { useRecruiter, useSkillEvidence, RC_TODAY } from '@/state/recruiterStore';
-import { isDiscoverable, SCOPE_FIELDS, NEVER_SHARED, AVAILABILITY_LABEL, CONSENT_VERSION, toDiscoveryCard } from '@/domain/recruiter/consent';
+import { isDiscoverable, SCOPE_FIELDS, NEVER_SHARED, GITHUB_SHARED, AVAILABILITY_LABEL, CONSENT_VERSION, toDiscoveryCard } from '@/domain/recruiter/consent';
 import { explainMatch } from '@/domain/recruiter/matching';
 import { isPublic } from '@/domain/recruiter/vacancy';
 import { isVerified } from '@/domain/proficiency';
@@ -226,6 +226,15 @@ function Privacy() {
               <label className="field"><span className="field-label">Roles I am open to</span><input className="inp" readOnly value={(consent?.openTo.roles ?? ['Cloud Engineer']).join(', ')} /></label>
             </div>
             <p className="muted small">Choosing “Not looking” hides you from search even if discovery is on.</p>
+          </Card>
+          <Card title="GitHub summary" sub="A separate choice. Off unless you switch it on.">
+            <div className="rc-consent-state">
+              <button className={`switch ${consent?.shareGithub ? 'on' : ''}`} role="switch" aria-checked={!!consent?.shareGithub} aria-label="Share my GitHub summary with employers"
+                onClick={() => setConsent({ shareGithub: !consent?.shareGithub, ...(consent ? {} : { status: 'paused' as const }) })}><span /></button>
+              <div className="grow"><b>{consent?.shareGithub ? 'Employers who find you can see your GitHub summary' : 'Your GitHub summary is private'}</b>
+                <span className="block muted small">Connect GitHub from My Skills in ETEN first. It is shown to employers as “not reviewed”.</span></div>
+            </div>
+            <ul className="list compact">{GITHUB_SHARED.map((f) => <li key={f} className="small">{f}</li>)}</ul>
           </Card>
           {consent && consent.status !== 'withdrawn' && (
             <div><button className="btn btn-ghost" style={{ color: 'var(--bad)' }} onClick={() => setConsent({ status: 'withdrawn' })}>Withdraw consent for future discovery</button>

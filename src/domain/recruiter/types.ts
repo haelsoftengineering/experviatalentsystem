@@ -173,6 +173,8 @@ export interface DiscoveryConsent {
   scope: DisclosureScope;
   openTo: { roles: string[]; arrangements: WorkArrangement[]; locations: string[] };
   availability: 'immediately' | '1_month' | '3_months' | 'not_looking';
+  /** Separate opt-in: share the member's connected GitHub summary with employers. Off unless switched on. */
+  shareGithub?: boolean;
   consentVersion: string;
   grantedAt: string;
   updatedAt: string;
@@ -213,6 +215,15 @@ export interface CandidateRef {
   location: string;
   yearsExperience: number;
   domainIds: string[];
+}
+
+/** Public GitHub summary a member connected in ETEN. Always "not reviewed": never a verified level. */
+export interface GithubSummary {
+  login: string;
+  profileUrl: string;
+  languages: { name: string; share: number }[];
+  topRepos: { name: string; description: string | null; language: string | null; url: string; pushedAt: string }[];
+  status: 'not_reviewed';
 }
 
 /** Talent Intelligence skill standing, as provided through the shared gateway. */

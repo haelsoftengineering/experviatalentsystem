@@ -1,13 +1,18 @@
-// Cloudflare Workers config: serves the click-through preview as static assets, plus the skill-badge routes
-// (/verify/*, /api/badges*) from worker/index.ts.
+// Cloudflare Workers config: serves the click-through preview as static assets, plus the server routes from
+// worker/index.ts: skill badges (/verify/*, /api/badges*) and the AI assistants (/api/agent/*, /api/github/*).
 // Build: `npm run preview:build`  →  Deploy: `npx wrangler deploy`
 // The Worker name must match the Worker name in the Cloudflare dashboard.
-// Badges: see docs/badges/SKILL_BADGES.md.
+// Badges: see docs/badges/SKILL_BADGES.md. Assistants: see docs/agents/AGENTS.md.
+// Secrets (Workers → Settings → Variables and Secrets): ANTHROPIC_API_KEY, and optionally
+// GITHUB_CLIENT_ID + GITHUB_CLIENT_SECRET.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "experviatalentsystem",
   "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // `server-only` is a Next.js guard with no meaning in the Worker.
+  "alias": { "server-only": "./scripts/empty.js" },
   "assets": {
     "directory": "./preview-dist",
     "binding": "ASSETS",
@@ -19,5 +24,9 @@
   "vars": {
     // "1" lets every visitor manage the fictional sample member's badges. Remove once ETEN sign-in is wired in.
     "BADGES_DEMO_MODE": "1"
-  }
+  },
+  // AI assistants: 10 agent or GitHub requests per minute per visitor IP, per Cloudflare location.
+  "ratelimits": [
+    { "name": "AGENT_LIMITER", "namespace_id": "4817", "simple": { "limit": 10, "period": 60 } }
+  ]
 }

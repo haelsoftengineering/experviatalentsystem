@@ -15,9 +15,10 @@ import { toDiscoveryCard, AVAILABILITY_LABEL } from '@/domain/recruiter/consent'
 import { explainMatch } from '@/domain/recruiter/matching';
 import { competenciesFromRole, ARRANGEMENT_LABEL } from '@/domain/recruiter/vacancy';
 import { ROLES, SKILLS, roleById } from '@/data/taxonomy';
-import { CANDIDATES, DEMO_ORG_ID, ORG_MEMBERS, PLANS, ORGANISATIONS, DEMO_CONSULTANT_ID } from '@/data/recruiter/sample';
+import { CANDIDATES, CANDIDATE_GITHUB, DEMO_ORG_ID, ETEN_MEMBER_ID, ORG_MEMBERS, PLANS, ORGANISATIONS, DEMO_CONSULTANT_ID } from '@/data/recruiter/sample';
+import { decodeGithub, readSignedGithub } from '@/lib/githubEvidence';
 import { RECRUITER_ROLE_LABEL } from '@/domain/recruiter/permissions';
-import type { SkillEvidence, Application, EmploymentType, Stage, Vacancy, VacancyCompetency, VacancyStatus, WorkArrangement } from '@/domain/recruiter/types';
+import type { GithubSummary, SkillEvidence, Application, EmploymentType, Stage, Vacancy, VacancyCompetency, VacancyStatus, WorkArrangement } from '@/domain/recruiter/types';
 import type { ProficiencyLevel } from '@/domain/types';
 import { MatchPanel, RequireWorkspace, SampleTag, StagePill, VacancyMeta, candidateById, skillName, OrgBadge } from './common';
 
@@ -360,6 +361,13 @@ export function TalentView() {
   if (s.workspace === 'consultant') return <Talent principal={CONSULTANT} />;
   return <RequireWorkspace ws="employer"><EmployerTalent /></RequireWorkspace>;
 }
+/** GitHub summaries: sample candidates from sample data; the shared ETEN member from their own connection in this browser. */
+const githubOf = (id: string): GithubSummary | undefined => {
+  if (id !== ETEN_MEMBER_ID) return CANDIDATE_GITHUB[id];
+  const g = decodeGithub(readSignedGithub());
+  return g ? { login: g.login, profileUrl: g.profileUrl, languages: g.languages, topRepos: g.topRepos, status: 'not_reviewed' } : undefined;
+};
+
 function Talent({ principal }: { principal: Principal }) {
   const { s, inviteCandidate, addToShortlist } = useRecruiter();
   const ev = useSkillEvidence();
@@ -375,7 +383,7 @@ function Talent({ principal }: { principal: Principal }) {
   const eng = s.engagements.find((e) => v && e.vacancyIds.includes(v.id));
 
   // Discovery cards exist ONLY for candidates with an active opt-in (toDiscoveryCard returns null otherwise).
-  const cards = CANDIDATES.map((c) => toDiscoveryCard(c, s.consents.find((x) => x.candidateId === c.candidateId), ev(c.candidateId))).filter((x): x is NonNullable<typeof x> => !!x)
+  const cards = CANDIDATES.map((c) => toDiscoveryCard(c, s.consents.find((x) => x.candidateId === c.candidateId), ev(c.candidateId), githubOf(c.candidateId))).filter((x): x is NonNullable<typeof x> => !!x)
     .filter((c) => !q || `${c.name} ${c.headline} ${c.skills.map((k) => skillName(k.skillId)).join(' ')}`.toLowerCase().includes(q.toLowerCase()))
     .filter((c) => !verifiedOnly || c.verifiedSkillCount > 0)
     .map((c) => ({ c, m: v ? explainMatch(v, c.skills) : null }))
@@ -397,6 +405,14 @@ function Talent({ principal }: { principal: Principal }) {
             <div className="rc-job-meta"><span><Icon name="pin" size={14} />{c.location}</span><span><Icon name="clock" size={14} />{AVAILABILITY_LABEL[c.availability]}</span><SampleTag>Sample</SampleTag></div>
             <span className="rc-consent-tag"><Icon name="check" size={13} /> Opted in to discovery · shares {c.scope === 'card' ? 'discovery card' : 'card and profile'}</span>
             <SkillChips skills={c.skills} />
+            {c.github && (
+              <p className="small" style={{ margin: 0 }}>
+                <b>GitHub</b> <span className="muted">(shared by the candidate · not reviewed)</span>{' '}
+                <a href={c.github.profileUrl} target="_blank" rel="noopener noreferrer">@{c.github.login}</a>
+                {c.github.languages.length > 0 && <> · {c.github.languages.slice(0, 3).map((l) => l.name).join(', ')}</>}
+                {c.github.topRepos[0] && <> · latest: <a href={c.github.topRepos[0].url} target="_blank" rel="noopener noreferrer">{c.github.topRepos[0].name}</a></>}
+              </p>
+            )}
             {m && v && (
               <>
                 <div className="rc-mbar" role="img" aria-label="Match coverage"><span className="v" style={{ width: `${m.verifiedCoverage * 100}%` }} /><span className="s" style={{ width: `${(m.claimedCoverage - m.verifiedCoverage) * 100}%` }} /></div>
