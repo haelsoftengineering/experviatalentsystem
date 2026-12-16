@@ -24,7 +24,7 @@ Both products now have a Claude-powered assistant: the **ETEN Career Coach** for
 ```bash
 npm install
 npm run dev          # http://localhost:3000  → redirects to /career
-npm test             # unit tests (domain logic, policy, integration rules, Recruiter, international SEO, Blog & Press, Google job pages, AI agents)
+npm test             # unit tests (domain logic, policy, integration rules, Recruiter, international SEO, Blog & Press, Google job pages, platform analytics, skill badges, AI agents)
 npm run typecheck
 npm run build        # production build
 npm run preview:build  # click-through previews → preview-dist/ (home /, ETEN app /app/, Recruiter /recruiter/, Blog & Press)
@@ -44,7 +44,7 @@ The API routes (`/api/...`) fail closed in production builds until they are wire
 - Deploy command: `npx wrangler deploy`
 - Environment variable: `NODE_VERSION` = `22`
 
-The `name` in `wrangler.jsonc` must match the Worker's name in the dashboard. Also set `SITE_URL` (the live origin) so canonical, hreflang and sitemap URLs are correct; see [`docs/seo/INTERNATIONAL_SEO.md`](docs/seo/INTERNATIONAL_SEO.md) for the country pages, `sitemap.xml` and `robots.txt` the build produces. This deploys the public home page at `/` (from `landing/template.html`), the click-through app at `/app/`, and the Blog and Press pages for both products (from `content/`, see [`content/README.md`](content/README.md)), and real Recruiter vacancies at `/recruiter/jobs/` with Google JobPosting markup (see [`content/recruiter/jobs/README.md`](content/recruiter/jobs/README.md)). It does not deploy the Next.js server or its API routes; the Worker (`worker/index.ts`) serves only the agent endpoints (`/api/agent/*`, `/api/github/*`) on sample data. Add the `ANTHROPIC_API_KEY` secret to switch the agents on.
+The `name` in `wrangler.jsonc` must match the Worker's name in the dashboard. Also set `SITE_URL` (the live origin) so canonical, hreflang and sitemap URLs are correct; see [`docs/seo/INTERNATIONAL_SEO.md`](docs/seo/INTERNATIONAL_SEO.md) for the country pages, `sitemap.xml` and `robots.txt` the build produces. The Worker in `worker/index.ts` also serves the shareable skill badges (`/verify/<id>`, `/api/badges`) from a KV namespace that `wrangler deploy` creates; see [`docs/badges/SKILL_BADGES.md`](docs/badges/SKILL_BADGES.md). This deploys the public home page at `/` (from `landing/template.html`), the click-through app at `/app/`, and the Blog and Press pages for both products (from `content/`, see [`content/README.md`](content/README.md)), and real Recruiter vacancies at `/recruiter/jobs/` with Google JobPosting markup (see [`content/recruiter/jobs/README.md`](content/recruiter/jobs/README.md)). It does not deploy the Next.js server or its API routes. The same Worker also serves the AI assistants (`/api/agent/*`, `/api/github/*`) on sample data; add the `ANTHROPIC_API_KEY` secret to switch them on (see [`docs/agents/AGENTS.md`](docs/agents/AGENTS.md)).
 
 ## 2. What's included (PRD coverage)
 

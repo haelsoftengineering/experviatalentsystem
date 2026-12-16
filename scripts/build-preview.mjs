@@ -1,7 +1,7 @@
 // Bundles the feature components into ONE self-contained HTML file for a click-through preview.
 // Usage: npm run preview:build  →  preview-dist/index.html
 import { build } from 'esbuild';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ALL_MARKETS, PRODUCTS, headTags, marketLinks, pageFile, robots, sitemap } from './seo/markets.mjs';
 import { buildNewsroom, loadContent } from './content/newsroom.mjs';
@@ -94,6 +94,8 @@ const content = await loadContent(path.join(root, 'content'), { includeDrafts: s
 const news = buildNewsroom(content, { urls, assets: '/assets/', year: new Date().getFullYear() });
 for (const f of news.files) await writeOut(f.file, f.content);
 for (const logoFile of ['logo-white.png', 'logo-color.png']) await writeOut(`assets/${logoFile}`, await readFile(path.join(root, 'src/assets', logoFile)));
+// Skill badges: LinkedIn preview images for /verify/<id> pages (rendered by scripts/badges/render-og.mjs).
+for (const f of (await readdir(path.join(root, 'src/assets/badges'))).filter((n) => n.endsWith('.jpg'))) await writeOut(`badges/${f}`, await readFile(path.join(root, 'src/assets/badges', f)));
 const count = (p, k) => content[p][k].length;
 console.log(`Blog & Press: ETEN ${count('eten', 'blog')} posts / ${count('eten', 'press')} releases, Recruiter ${count('recruiter', 'blog')} posts / ${count('recruiter', 'press')} releases${showDrafts ? ' (drafts included)' : ''}`);
 // Recruiter vacancies for Google's job search: content/recruiter/jobs/*.md → /recruiter/jobs/ with JobPosting markup.

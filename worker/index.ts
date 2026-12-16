@@ -1,8 +1,8 @@
 /**
  * Cloudflare Worker for the public preview.
  *
- * Serves the static preview (preview-dist/) and the two agent endpoints, so the Career Coach and the
- * Recruiter Talent Assistant work on the deployed preview without the Next.js server:
+ * Serves the static preview (preview-dist/), the skill badge routes, and the two agent endpoints:
+ *   /verify/<id>, /api/badges/...  shareable skill badges (see docs/badges/SKILL_BADGES.md)
  *   POST /api/agent/career     ETEN Career Coach (sample member ETEN-004817)
  *   POST /api/agent/recruiter  Recruiter Talent Assistant (sample employer admin at Lumen)
  *   GET  /api/github/connect | /api/github/callback   GitHub connection (public data only)
@@ -18,6 +18,9 @@ import { talentAssistantAgent } from '@/agent/talentAssistant';
 import { handleGithubRoute, readCookie, verifyEvidence, type GithubConfig } from '@/agent/github';
 import { DEMO_EMPLOYER, DEMO_MEMBER_ID, DEMO_TODAY, sampleRecruiterData, skillName } from '@/agent/sampleData';
 import { demoServices } from '@/server/demoServices';
+import { badgeService, type KeyValueStore } from '@/server/badges/service';
+import { DEMO_MEMBER_ID as BADGE_DEMO_MEMBER_ID, sampleRecords } from '@/server/badges/sampleRecords';
+import { handleBadgeRequest, isBadgePath } from '@/server/badges/http';
 
 interface RateLimiter { limit(o: { key: string }): Promise<{ success: boolean }> }
 interface Env {
@@ -26,6 +29,9 @@ interface Env {
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
   AGENT_LIMITER?: RateLimiter;
+  BADGES?: KeyValueStore;
+  BADGES_DEMO_MODE?: string;
+  LINKEDIN_ORGANIZATION_ID?: string;
 }
 
 const MAX_BODY = 8 * 1024 * 1024; // a 5 MB CV is about 6.7 MB as base64
@@ -35,6 +41,13 @@ const gh = (env: Env): GithubConfig | null => (env.GITHUB_CLIENT_ID && env.GITHU
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
+    if (isBadgePath(url.pathname)) {
+      return handleBadgeRequest(req, {
+        service: env.BADGES ? badgeService({ kv: env.BADGES, records: sampleRecords }) : null,
+        memberId: env.BADGES_DEMO_MODE === '1' ? BADGE_DEMO_MEMBER_ID : null,
+        linkedInOrganizationId: env.LINKEDIN_ORGANIZATION_ID || undefined,
+      });
+    }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
 
     const ip = req.headers.get('CF-Connecting-IP') ?? 'unknown';
