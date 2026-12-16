@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="{{LANG}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ETEN Career & Development</title>
+{{SEO_HEAD}}
 <meta name="claude:search" content="Public home page for ETEN Career and Development by Expervia Technologies. It explains how technology professionals can map their skills, choose a career path across eight domains, follow a development plan, learn through Expervia Academy and get support from mentors and Pods. Deep navy and gold landing page with a product preview, journey steps, career domain grid and a join call to action.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -212,6 +212,10 @@ footer a:hover{color:var(--gold)}
 .ft-cols ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .ft-base{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:32px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);font-size:13px}
 @media(max-width:860px){.ft-top{grid-template-columns:1fr}.ft-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ft-markets{margin-top:14px;font-size:13px;color:rgba(255,255,255,.7)}
+.ft-markets a{text-decoration:underline;text-underline-offset:3px}
+.ft-markets a:hover{color:#fff}
+.ft-markets [aria-current]{color:var(--gold);font-weight:700}
 .sample{font-size:12.5px;color:var(--muted);text-align:center;padding:10px 16px;background:#fff}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.mock{transform:none}}
 </style>
@@ -238,7 +242,7 @@ footer a:hover{color:var(--gold)}
 <section class="hero">
   <div class="wrap">
     <div>
-      <span class="eyebrow">Expervia Technology Experts Network</span>
+      <span class="eyebrow">{{EYEBROW}}</span>
       <h1>Know where you stand. <em>Grow where you're going.</em></h1>
       <p class="lead">ETEN Career &amp; Development helps technology professionals map their skills, choose a career direction and build evidence of what they can really do, with learning, mentors and community in one place.</p>
       <div class="ctas">
@@ -437,6 +441,7 @@ footer a:hover{color:var(--gold)}
       </ul></div>
     </nav>
     <div class="ft-base"><span>© 2026 Expervia Technologies. ETEN is an initiative of Expervia Technologies.</span><span>Lagos, Nigeria</span></div>
+    <nav class="ft-markets" aria-label="Choose your country">ETEN in your country: {{MARKETS}}</nav>
   </div>
 </footer>
 </body>
