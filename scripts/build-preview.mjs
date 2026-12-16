@@ -5,6 +5,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ALL_MARKETS, PRODUCTS, headTags, marketLinks, pageFile, robots, sitemap } from './seo/markets.mjs';
 import { buildNewsroom, loadContent } from './content/newsroom.mjs';
+import { buildJobs, loadJobs } from './content/jobs.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 
@@ -80,7 +81,7 @@ ${headTags('recruiter', m, urls)}
 <p>${esc(P.eyebrow(m))}</p>
 <h1>Find the Right Talent. Build Better Teams.</h1>
 <p>${esc(P.description(m))}</p>
-<p><a href="#jobs">Explore opportunities</a> · <a href="#employers">For employers</a> · <a href="#candidates">For candidates</a> · <a href="#services">Recruitment services</a> · <a href="${rcBase}blog/">Blog</a> · <a href="${rcBase}press/">Press</a></p>
+<p><a href="${rcBase}jobs/">Explore opportunities</a> · <a href="#employers">For employers</a> · <a href="#candidates">For candidates</a> · <a href="#services">Recruitment services</a> · <a href="${rcBase}blog/">Blog</a> · <a href="${rcBase}press/">Press</a></p>
 <nav aria-label="Choose your country">Expervia Recruiter in your country: ${marketLinks('recruiter', m, urls)}</nav>
 </main></div>
 <script>${rc.js}</script></body></html>`;
@@ -97,7 +98,14 @@ for (const logoFile of ['logo-white.png', 'logo-color.png']) await writeOut(`ass
 for (const f of (await readdir(path.join(root, 'src/assets/badges'))).filter((n) => n.endsWith('.jpg'))) await writeOut(`badges/${f}`, await readFile(path.join(root, 'src/assets/badges', f)));
 const count = (p, k) => content[p][k].length;
 console.log(`Blog & Press: ETEN ${count('eten', 'blog')} posts / ${count('eten', 'press')} releases, Recruiter ${count('recruiter', 'blog')} posts / ${count('recruiter', 'press')} releases${showDrafts ? ' (drafts included)' : ''}`);
-await writeOut('sitemap.xml', sitemap(urls, new Date().toISOString().slice(0, 10), news.sitemap));
+// Recruiter vacancies for Google's job search: content/recruiter/jobs/*.md → /recruiter/jobs/ with JobPosting markup.
+// Vacancies past their closing date are dropped, so a rebuild removes them (see content/recruiter/jobs/README.md).
+const today = new Date().toISOString().slice(0, 10);
+const jobs = await loadJobs(path.join(root, 'content/recruiter/jobs'), { today, includeDrafts: showDrafts });
+const jobPages = buildJobs(jobs.open, { urls, assets: '/assets/', year: new Date().getFullYear() });
+for (const f of jobPages.files) await writeOut(f.file, f.content);
+console.log(`Jobs: ${jobs.open.length} open ${jobs.open.length === 1 ? 'vacancy' : 'vacancies'} with JobPosting markup${jobs.closed.length ? `, ${jobs.closed.length} closed and left out` : ''}`);
+await writeOut('sitemap.xml', sitemap(urls, today, [...news.sitemap, ...jobPages.sitemap]));
 await writeOut('robots.txt', robots(urls));
 console.log(`International SEO: ${ALL_MARKETS.length} markets × 2 products, sitemap.xml, robots.txt (origin ${urls.site})`);
 console.log('preview-dist/recruiter/index.html (recruiter)', (rcHtml.length / 1024).toFixed(0) + ' KB');
