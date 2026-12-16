@@ -33,7 +33,7 @@ export const THEMES = {
     deep: '#0a0640', deep2: '#110263', accent: '#3be8b8', accentInk: '#0a0640', brand: '#087f66', soft: '#e2f6f0', glow: 'rgba(59,232,184,.22)',
     blog: { title: 'Expervia Recruiter Blog', lead: 'Hiring guides, talent market insight and product news for employers, candidates and recruitment teams across Africa.' },
     press: { title: 'Expervia Recruiter Press Room', lead: 'News and announcements about Expervia Recruiter and Expervia\'s managed recruitment services.' },
-    nav: (b) => [['Home', b], ['For Employers', `${b}#employers`], ['For Candidates', `${b}#candidates`], ['Find Jobs', `${b}#jobs`]],
+    nav: (b) => [['Home', b], ['For Employers', `${b}#employers`], ['For Candidates', `${b}#candidates`], ['Find Jobs', `${b}jobs/`]],
     cta: { title: 'Find the right talent. Build better teams.', text: 'Publish vacancies, run your hiring pipeline and discover skills-validated professionals.', label: 'Get started', href: null },
   },
 };
@@ -104,7 +104,7 @@ export function parsePost(src, where, kind = 'blog') {
 // ---------------------------------------------------------------------------------------------
 // Page parts
 
-const ICON = {
+export const ICON = {
   arrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   back: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
   rss: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.4" fill="currentColor"/></svg>',
@@ -256,7 +256,7 @@ function header(product, kind, ctx) {
   const t = THEMES[product];
   const b = productBase(product, ctx.urls);
   const links = [...t.nav(b), ['Blog', `${b}blog/`], ['Press', `${b}press/`]];
-  const cur = (label) => (label.toLowerCase() === kind ? ' aria-current="page"' : '');
+  const cur = (label) => (label.toLowerCase().split(' ').pop() === kind ? ' aria-current="page"' : '');
   const mark = product === 'recruiter' ? '<span><i class="dot" aria-hidden="true"></i>Recruiter</span>' : '<span>ETEN</span>';
   const cta = product === 'recruiter' ? ['Get started', `${b}#sign-in`] : [t.cta.label, t.cta.href];
   return `<a class="skip" href="#main">Skip to content</a>
@@ -266,7 +266,7 @@ function header(product, kind, ctx) {
     <nav class="mainnav" aria-label="Main">${links.map(([l, h]) => `<a href="${esc(h)}"${cur(l)}>${l}</a>`).join('')}</nav>
     <a class="btn btn-accent" href="${esc(cta[1])}">${cta[0]}</a>
   </div>
-  <nav class="subnav" aria-label="Main (mobile)">${links.filter(([l]) => ['Home', 'Blog', 'Press'].includes(l)).map(([l, h]) => `<a href="${esc(h)}"${cur(l)}>${l}</a>`).join('')}</nav>
+  <nav class="subnav" aria-label="Main (mobile)">${links.filter(([l]) => ['Home', 'Find Jobs', 'Blog', 'Press'].includes(l)).map(([l, h]) => `<a href="${esc(h)}"${cur(l)}>${l}</a>`).join('')}</nav>
 </header>`;
 }
 
@@ -283,7 +283,7 @@ function footer(product, ctx) {
     <div class="ft">
       <div><a class="logo" href="${b}"><img src="${ctx.assets}logo-white.png" alt="Expervia Technologies" width="114" height="28">${product === 'recruiter' ? '<span><i class="dot" aria-hidden="true"></i>Recruiter</span>' : '<span>ETEN</span>'}</a>
         <p>Empowering Africa's digital future through strategic innovation, enterprise technology and security-first managed services.</p></div>
-      ${col(esc(t.site), [['Home', b], ['Blog', `${b}blog/`], ['Press', `${b}press/`], [other[0], other[1]]])}
+      ${col(esc(t.site), [['Home', b], ...(product === 'recruiter' ? [['Jobs', `${b}jobs/`]] : []), ['Blog', `${b}blog/`], ['Press', `${b}press/`], [other[0], other[1]]])}
       ${col('Company', [['About Us', `${M}/about`, 1], ['Where We Work', `${M}/africa`, 1], ['Events', `${M}/events`, 1], ['Contact', `${M}/contact`, 1]])}
       ${col('Media', [['Press enquiries', `mailto:${MEDIA.email}`], [MEDIA.phone, `tel:${MEDIA.tel}`], ['Blog RSS feed', `${b}blog/feed.xml`], ['Press RSS feed', `${b}press/feed.xml`]])}
     </div>
@@ -292,7 +292,8 @@ function footer(product, ctx) {
 </footer>`;
 }
 
-function page({ product, kind, ctx, title, description, canonical, ogType = 'website', jsonLd, body, extraHead = '' }) {
+/** A full page in the product's Blog and Press look. Also used by the Recruiter job pages (scripts/content/jobs.mjs). */
+export function page({ product, kind, ctx, title, description, canonical, ogType = 'website', jsonLd, body, extraHead = '', extraCss = '' }) {
   const t = THEMES[product];
   const b = productBase(product, ctx.urls);
   return `<!DOCTYPE html>
@@ -303,8 +304,7 @@ function page({ product, kind, ctx, title, description, canonical, ogType = 'web
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${esc(canonical)}">
-<link rel="alternate" type="application/rss+xml" title="${esc(t[kind].title)}" href="${esc(productUrl(product, `${kind}/feed.xml`, ctx.urls))}">
-<meta property="og:type" content="${ogType}">
+${KINDS.includes(kind) ? `<link rel="alternate" type="application/rss+xml" title="${esc(t[kind].title)}" href="${esc(productUrl(product, `${kind}/feed.xml`, ctx.urls))}">\n` : ''}<meta property="og:type" content="${ogType}">
 <meta property="og:site_name" content="${esc(t.site)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -314,7 +314,7 @@ function page({ product, kind, ctx, title, description, canonical, ogType = 'web
 ${extraHead}<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>${css(t)}</style>
+<style>${css(t)}${extraCss}</style>
 </head>
 <body>
 ${header(product, kind, ctx)}
@@ -328,7 +328,7 @@ ${footer(product, ctx)}
 `;
 }
 
-const breadcrumbs = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
+export const breadcrumbs = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
 
 const cover = (post) => `<div class="cover" aria-hidden="true"><i>${esc(post.category.charAt(0))}</i><b>${esc(post.category)}</b></div>`;
 const metaLine = (post) => `<time datetime="${post.date}">${formatDate(post.date)}</time><span aria-hidden="true">·</span><span>${post.minutes} min read</span>`;
