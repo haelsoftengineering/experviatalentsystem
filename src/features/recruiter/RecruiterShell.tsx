@@ -12,13 +12,15 @@ import type { Workspace } from '@/domain/recruiter/types';
 import { Wordmark, logoSrc } from './common';
 
 const PUBLIC_NAV = [
-  { href: RR.home, label: 'Home' },
-  { href: RR.employers, label: 'For Employers' },
-  { href: RR.candidates, label: 'For Candidates' },
-  { href: RR.jobs, label: 'Find Jobs' },
-  { href: RR.employerTalent, label: 'Find Talent' },
-  { href: RR.services, label: 'Recruitment Services' },
+  { href: RR.home, label: 'Home', short: 'Home' },
+  { href: RR.employers, label: 'For Employers', short: 'For Employers' },
+  { href: RR.candidates, label: 'For Candidates', short: 'For Candidates' },
+  { href: RR.jobs, label: 'Find Jobs', short: 'Find Jobs' },
+  { href: RR.employerTalent, label: 'Find Talent', short: 'Find Talent' },
+  { href: RR.services, label: 'Recruitment Services', short: 'Services' },
 ];
+// The wordmark already links home, so the desktop bar leaves Home out to make room for Blog and Press.
+const DESKTOP_NAV = PUBLIC_NAV.filter((n) => n.href !== RR.home);
 
 const APP_NAV: Record<Workspace, { href: string; label: string; icon: string }[]> = {
   employer: [
@@ -70,8 +72,15 @@ export function RecruiterShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Blog and Press are static pages built from content/ (scripts/content/newsroom.mjs), so they use plain links. */
+const useNewsLinks = () => {
+  const site = useEcosystem().recruiterSite ?? '/recruiter/';
+  return [{ href: `${site}blog/`, label: 'Blog' }, { href: `${site}press/`, label: 'Press' }];
+};
+
 function PublicLayout({ children }: { children: ReactNode }) {
   const { path } = useNav();
+  const news = useNewsLinks();
   const { s, signOut } = useRecruiter();
   const [open, setOpen] = useState(false);
   const home = s.workspace === 'employer' ? RR.employer : s.workspace === 'candidate' ? RR.candidate : s.workspace === 'consultant' ? RR.consultant : null;
@@ -82,7 +91,8 @@ function PublicLayout({ children }: { children: ReactNode }) {
         <div className="rc-wrap">
           <Wordmark />
           <nav className="rc-pubnav" aria-label="Expervia Recruiter">
-            {PUBLIC_NAV.map((n) => <AppLink key={n.href} href={n.href}>{n.label}</AppLink>)}
+            {DESKTOP_NAV.map((n) => <AppLink key={n.href} href={n.href}>{n.short}</AppLink>)}
+            {news.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           </nav>
           <div className="rc-top-act">
             {home ? (
@@ -101,6 +111,7 @@ function PublicLayout({ children }: { children: ReactNode }) {
         </div>
         <nav id="rc-mobnav" className={`rc-mobnav ${open ? 'open' : ''}`} aria-label="Expervia Recruiter mobile" onClick={() => setOpen(false)}>
           {PUBLIC_NAV.map((n) => <AppLink key={n.href} href={n.href}>{n.label}</AppLink>)}
+          {news.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
           <AppLink href={home ?? RR.signIn}>{home ? 'My dashboard' : 'Sign in or get started'}</AppLink>
         </nav>
       </header>
@@ -119,6 +130,7 @@ const MAIN_LINKS: { title: string; links: [string, string][] }[] = [
 
 function PublicFooter() {
   const eco = useEcosystem();
+  const news = useNewsLinks();
   return (
     <footer className="rc-foot">
       <div className="rc-wrap">
@@ -146,6 +158,7 @@ function PublicFooter() {
             <li><AppLink href={RR.candidates}>For Candidates</AppLink></li>
             <li><AppLink href={RR.jobs}>Find Jobs</AppLink></li>
             <li><AppLink href={RR.services}>Recruitment Services</AppLink></li>
+            {news.map((n) => <li key={n.href}><a href={n.href}>{n.label}</a></li>)}
             <li><a href={eco.etenHome}>ETEN Talent Intelligence</a></li>
             <li><AppLink href={RR.signIn}>Sign in</AppLink></li>
           </ul></div>

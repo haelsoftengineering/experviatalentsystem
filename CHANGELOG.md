@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-16 — Blog and Press for ETEN Talent and Expervia Recruiter
+- Blog and Press sections for both products: `/blog/`, `/press/`, `/recruiter/blog/`, `/recruiter/press/`, each article on its own page.
+- Articles are Markdown files in `content/<product>/<blog|press>/`; see `content/README.md`. Posts with `draft: true` stay off the live site.
+- Static, crawlable pages with canonical URLs, Open Graph article tags, `BlogPosting` / `NewsArticle` and breadcrumb JSON-LD, an RSS feed per section, and sitemap entries.
+- Blog index with a featured post and topic filters; press room with media contact, press kit logo downloads and an About Expervia boilerplate added to every release.
+- Blog and Press links in the ETEN home page and Recruiter nav and footers. Recruiter's desktop nav drops Home (the wordmark links home) and shortens Recruitment Services to Services to make room. 13 new tests.
+
 ## 2026-12-16 — International SEO for ETEN Talent and Expervia Recruiter
 - Country pages for Nigeria, Ghana, Kenya, South Africa and the UK, plus a global `x-default` page, for both products (`/ng/`, `/recruiter/ng/` and so on).
 - Each page has its own `html lang`, localised title, description and eyebrow, self-referencing canonical, reciprocal hreflang, Open Graph locales and JSON-LD (`Organization`, `WebPage`, `Service` with `areaServed`).
