@@ -12,7 +12,7 @@ Expervia Recruiter is an independent recruitment product with its own homepage, 
 
 * Design: [`docs/recruiter/EXPERVIA_RECRUITER_INTEGRATION_DESIGN.md`](docs/recruiter/EXPERVIA_RECRUITER_INTEGRATION_DESIGN.md) (routes, authentication, shared backend, subdomain, data ownership, consent).
 * Public site: homepage, For Employers, For Candidates, Find Jobs, job pages, Recruitment Services request, sign-in.
-* Dashboards: employer (overview, vacancies, post a job from an ETEN role, ATS pipeline, consent-based talent discovery, team and plan), candidate (profile from the ETEN record, opportunities with explainable match, applications and invitations, privacy and discovery consent) and consultant (engagements, shortlists, service requests).
+* Dashboards: employer (overview with a nine-step hiring checklist, organisation registration, vacancies and their required skills, post a job from an ETEN role, consent-based talent discovery, invitations, ATS pipeline, interviews and scorecards, hiring decisions and offers, recruitment outcomes, team and plan; see [`docs/recruiter/EMPLOYER_JOURNEY.md`](docs/recruiter/EMPLOYER_JOURNEY.md)), candidate (profile from the ETEN record, opportunities with explainable match, applications and invitations, privacy and discovery consent) and consultant (engagements, shortlists, service requests).
 * ETEN pages moved into the `src/app/(eten)` route group so they keep the ETEN shell. Their URLs did not change.
 
 ## 1. Quick start

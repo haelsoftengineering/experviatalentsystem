@@ -8,6 +8,8 @@ import { AppLink } from '@/lib/nav';
 import { RR } from '@/lib/recruiterNav';
 import { skillById } from '@/data/taxonomy';
 import { ORGANISATIONS, CANDIDATES } from '@/data/recruiter/sample';
+import { JOURNEY_CANDIDATES } from '@/data/recruiter/journeySample';
+import { registeredOrganisations } from '@/data/recruiter/registry';
 import { explainMatch, REQ_STATUS_LABEL, type MatchExplanation } from '@/domain/recruiter/matching';
 import { stageLabel } from '@/domain/recruiter/pipeline';
 import { ARRANGEMENT_LABEL, EMPLOYMENT_LABEL, fmtSalary } from '@/domain/recruiter/vacancy';
@@ -15,8 +17,8 @@ import type { SkillEvidence, Stage, Vacancy, Workspace } from '@/domain/recruite
 import { useRecruiter } from '@/state/recruiterStore';
 
 export const logoSrc = typeof logo === 'string' ? logo : (logo as { src: string }).src;
-export const orgById = (id: string) => ORGANISATIONS.find((o) => o.id === id);
-export const candidateById = (id: string) => CANDIDATES.find((c) => c.candidateId === id);
+export const orgById = (id: string) => ORGANISATIONS.find((o) => o.id === id) ?? registeredOrganisations().find((o) => o.id === id);
+export const candidateById = (id: string) => CANDIDATES.find((c) => c.candidateId === id) ?? JOURNEY_CANDIDATES.find((c) => c.candidateId === id);
 export const skillName = (id: string) => skillById(id)?.name ?? id;
 export const orgInitials = (name: string) => name.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
