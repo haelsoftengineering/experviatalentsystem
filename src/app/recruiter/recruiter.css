@@ -387,12 +387,12 @@
 .rc-guide dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 12px; margin: 12px 0 6px; font-size: 13.5px; align-items: center; }
 .rc-guide dd { margin: 0; }
 .rc-err { display: block; color: var(--bad); font-size: 12.5px; margin-top: 4px; }
-.rc-steps { list-style: none; display: flex; gap: 8px; flex-wrap: wrap; margin: 0; padding: 0; }
-.rc-steps li { display: flex; gap: 8px; align-items: center; padding: 8px 14px 8px 8px; border-radius: 99px; background: #fff; border: 1px solid var(--rc-line); font-size: 14px; font-weight: 600; color: var(--muted); }
-.rc-steps li span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #eef0f5; font-size: 12px; }
-.rc-steps li.on { border-color: var(--rc-navy); color: var(--rc-ink); }
-.rc-steps li.on span { background: var(--rc-navy); color: #fff; }
-.rc-steps li.done span { background: var(--rc-teal); color: #fff; }
+.rc-regsteps { list-style: none; display: flex; gap: 8px; flex-wrap: wrap; margin: 0; padding: 0; }
+.rc-regsteps li { display: flex; gap: 8px; align-items: center; padding: 8px 14px 8px 8px; border-radius: 99px; background: #fff; border: 1px solid var(--rc-line); font-size: 14px; font-weight: 600; color: var(--muted); }
+.rc-regsteps li span { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #eef0f5; font-size: 12px; }
+.rc-regsteps li.on { border-color: var(--rc-navy); color: var(--rc-ink); }
+.rc-regsteps li.on span { background: var(--rc-navy); color: #fff; }
+.rc-regsteps li.done span { background: var(--rc-teal); color: #fff; }
 .rc-team-row { border-bottom: 1px dashed var(--rc-line); padding-bottom: 10px; }
 .rc-plan-pick { text-align: left; cursor: pointer; display: grid; gap: 6px; font: inherit; }
 .rc-agree { align-items: flex-start; line-height: 1.45; }
