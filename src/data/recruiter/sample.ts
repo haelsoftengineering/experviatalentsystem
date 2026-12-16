@@ -10,7 +10,7 @@
  * Talent Intelligence state, to show one identity across both products.
  */
 import type {
-  Application, CandidateRef, DiscoveryConsent, Interview, Organisation, OrganisationMember, Plan, RecruitmentEngagement,
+  Application, CandidateRef, DiscoveryConsent, GithubSummary, Interview, Organisation, OrganisationMember, Plan, RecruitmentEngagement,
   RecruiterAuditEvent, ServiceRequest, Shortlist, SkillEvidence, StageEvent, Vacancy,
 } from '@/domain/recruiter/types';
 import { competenciesFromRole } from '@/domain/recruiter/vacancy';
@@ -138,6 +138,28 @@ export const CANDIDATE_SKILLS: Record<string, SkillEvidence[]> = {
   'ETEN-000944': [e('cloud-fundamentals', 4, 'evidence_validated', 'Architecture review portfolio'), e('cloud-networking', 4, 'formally_assessed', 'ETEN Cloud Networking Assessment'), e('cloud-iam', 3, 'formally_assessed', 'ETEN IAM Practical v1'), e('iac', 4, 'evidence_validated', 'Terraform module library'), e('cloud-compute', 3, 'formally_assessed', 'ETEN Cloud Assessment v2'), e('cloud-arch', 3, 'self_assessed'), e('finops', 3, 'self_declared')],
 };
 
+/**
+ * Sample public GitHub summaries (fictional). Ibrahim and Zainab have switched on GitHub sharing;
+ * Sola connected GitHub but did NOT switch sharing on, so employers never see his.
+ */
+export const CANDIDATE_GITHUB: Record<string, GithubSummary> = {
+  'ETEN-002291': { login: 'ibrahim-musa-cloud', profileUrl: 'https://github.com/ibrahim-musa-cloud', status: 'not_reviewed',
+    languages: [{ name: 'HCL', share: 61 }, { name: 'Python', share: 22 }, { name: 'Shell', share: 17 }],
+    topRepos: [
+      { name: 'azure-landing-zone', description: 'Hub-and-spoke Azure landing zone in Terraform with policy guardrails', language: 'HCL', url: 'https://github.com/ibrahim-musa-cloud/azure-landing-zone', pushedAt: '2026-12-02' },
+      { name: 'cost-report-bot', description: 'Daily cloud cost digest to Slack', language: 'Python', url: 'https://github.com/ibrahim-musa-cloud/cost-report-bot', pushedAt: '2026-10-19' },
+    ] },
+  'ETEN-004402': { login: 'zainab-builds', profileUrl: 'https://github.com/zainab-builds', status: 'not_reviewed',
+    languages: [{ name: 'Shell', share: 38 }, { name: 'Dockerfile', share: 27 }, { name: 'YAML', share: 20 }, { name: 'Go', share: 15 }],
+    topRepos: [
+      { name: 'k8s-homelab', description: 'Three-node k3s cluster with GitOps (Flux) and Prometheus', language: 'Shell', url: 'https://github.com/zainab-builds/k8s-homelab', pushedAt: '2026-12-11' },
+      { name: 'actions-playground', description: 'GitHub Actions pipelines for a small Go API', language: 'Go', url: 'https://github.com/zainab-builds/actions-playground', pushedAt: '2026-11-27' },
+    ] },
+  'ETEN-000944': { login: 'sola-akin', profileUrl: 'https://github.com/sola-akin', status: 'not_reviewed',
+    languages: [{ name: 'HCL', share: 80 }, { name: 'Go', share: 20 }],
+    topRepos: [{ name: 'terraform-modules', description: 'Reusable Terraform modules', language: 'HCL', url: 'https://github.com/sola-akin/terraform-modules', pushedAt: '2026-12-01' }] },
+};
+
 const consent = (candidateId: string, scope: DiscoveryConsent['scope'], roles: string[], availability: DiscoveryConsent['availability'], arrangements: DiscoveryConsent['openTo']['arrangements'] = ['hybrid', 'remote'], status: DiscoveryConsent['status'] = 'opted_in'): DiscoveryConsent =>
   ({ candidateId, status, scope, openTo: { roles, arrangements, locations: ['Lagos', 'Abuja', 'Remote'] }, availability, consentVersion: CONSENT_VERSION, grantedAt: '2026-11-01', updatedAt: '2026-11-01' });
 
@@ -146,10 +168,10 @@ const consent = (candidateId: string, scope: DiscoveryConsent['scope'], roles: s
  * Kemi has paused and Tunde (external) has not opted in, so neither appears in talent search.
  */
 export const CONSENTS: DiscoveryConsent[] = [
-  consent('ETEN-002291', 'profile', ['Cloud Engineer', 'Cloud Security Engineer'], '1_month'),
+  { ...consent('ETEN-002291', 'profile', ['Cloud Engineer', 'Cloud Security Engineer'], '1_month'), shareGithub: true },
   consent('ETEN-003150', 'card', ['DevOps Engineer'], '3_months', ['hybrid', 'remote'], 'paused'),
   consent('ETEN-001877', 'card', ['SOC Analyst', 'Security Analyst', 'Cloud Security Engineer'], 'immediately', ['onsite', 'hybrid']),
-  consent('ETEN-004402', 'card', ['Junior DevOps Engineer', 'DevOps Engineer'], 'immediately', ['remote', 'hybrid', 'onsite']),
+  { ...consent('ETEN-004402', 'card', ['Junior DevOps Engineer', 'DevOps Engineer'], 'immediately', ['remote', 'hybrid', 'onsite']), shareGithub: true },
   consent('ETEN-003921', 'profile', ['Data Engineer', 'Analytics Engineer'], '1_month'),
   consent('ETEN-000944', 'card', ['Cloud Engineer', 'Cloud Solutions Architect'], '3_months', ['remote', 'hybrid']),
 ];

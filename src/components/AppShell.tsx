@@ -1,4 +1,5 @@
 'use client';
+import { CareerCoachChat } from '@/features/career/CareerCoachChat';
 import { useEffect, type ReactNode } from 'react';
 import logo from '@/assets/logo-white.png';
 import { AppLink, R, useNav } from '@/lib/nav';
@@ -78,6 +79,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       )}
       <main id="main" className="main">{children}</main>
+      <CareerCoachChat />
       <footer className="foot">
         <div className="foot-in">
           <span>ETEN Talent Intelligence &amp; Career Development · preview build with sample data. No live Academy, Pods or Mentorship connection.</span>

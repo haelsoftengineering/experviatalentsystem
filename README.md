@@ -15,12 +15,16 @@ Expervia Recruiter is an independent recruitment product with its own homepage, 
 * Dashboards: employer (overview, vacancies, post a job from an ETEN role, ATS pipeline, consent-based talent discovery, team and plan), candidate (profile from the ETEN record, opportunities with explainable match, applications and invitations, privacy and discovery consent) and consultant (engagements, shortlists, service requests).
 * ETEN pages moved into the `src/app/(eten)` route group so they keep the ETEN shell. Their URLs did not change.
 
+## AI agents (Career Coach and Talent Assistant)
+
+Both products now have a Claude-powered assistant: the **ETEN Career Coach** for members (gap to target role, what to learn next, CV review, GitHub work) and the **Recruiter Talent Assistant** for employers (opted-in talent search, explained matches, pipeline summaries, outreach drafts). Both are read-only and keep the consent and privacy rules. Setup (API key, optional GitHub OAuth app) and guardrails: [`docs/agents/AGENTS.md`](docs/agents/AGENTS.md).
+
 ## 1. Quick start
 
 ```bash
 npm install
 npm run dev          # http://localhost:3000  → redirects to /career
-npm test             # 52 unit tests (domain logic, policy, integration rules, Recruiter, international SEO)
+npm test             # 64 unit tests (domain logic, policy, integration rules, Recruiter, international SEO)
 npm run typecheck
 npm run build        # production build
 npm run preview:build  # click-through previews → preview-dist/ (home /, ETEN app /app/, Recruiter /recruiter/)
@@ -40,7 +44,7 @@ The API routes (`/api/...`) fail closed in production builds until they are wire
 - Deploy command: `npx wrangler deploy`
 - Environment variable: `NODE_VERSION` = `22`
 
-The `name` in `wrangler.jsonc` must match the Worker's name in the dashboard. Also set `SITE_URL` (the live origin) so canonical, hreflang and sitemap URLs are correct; see [`docs/seo/INTERNATIONAL_SEO.md`](docs/seo/INTERNATIONAL_SEO.md) for the country pages, `sitemap.xml` and `robots.txt` the build produces. This deploys the public home page at `/` (from `landing/template.html`) and the click-through app at `/app/`. It does not deploy the Next.js server or API routes.
+The `name` in `wrangler.jsonc` must match the Worker's name in the dashboard. Also set `SITE_URL` (the live origin) so canonical, hreflang and sitemap URLs are correct; see [`docs/seo/INTERNATIONAL_SEO.md`](docs/seo/INTERNATIONAL_SEO.md) for the country pages, `sitemap.xml` and `robots.txt` the build produces. This deploys the public home page at `/` (from `landing/template.html`) and the click-through app at `/app/`. It does not deploy the Next.js server or its API routes; the Worker (`worker/index.ts`) serves only the agent endpoints (`/api/agent/*`, `/api/github/*`) on sample data. Add the `ANTHROPIC_API_KEY` secret to switch the agents on.
 
 ## 2. What's included (PRD coverage)
 
@@ -55,7 +59,7 @@ The `name` in `wrangler.jsonc` must match the Worker's name in the dashboard. Al
 | 6.7 Mentorship integration (MENTOR-001–005) | `/career/mentorship` | Explicit, per-section sharing switches; a preview of what the mentor sees; milestones linked to goals; feedback can be added to the portfolio if the member opts in. |
 | 6.8 Pods integration (POD-001–005) | `/career/pods` | Pod suggestions, development activities, linking activities to goals; Pod Leaders see aggregates only. |
 | 6.9 Admin & analytics (ADMIN-001–009) | `/admin/talent` | Aggregates by provenance, pathway adoption, assessment and Academy funnels, Pod participation (with fewer than 10 suppressed), freshness and definitions, CSV export, review queue, content versioning with SME sign-off, webhook replay demo, audit log. |
-| 13 AI safety | `src/features/career/CareerGuide.tsx` | "Explain my gaps" panel is labelled as assistive, grounded only in approved data, has a report route, and cannot change levels. No AI provider is connected. |
+| 13 AI safety | `src/features/career/CareerGuide.tsx`, `src/agent/` | "Explain my gaps" panel stays deterministic. The Career Coach (Claude) is labelled assistive, grounded through read-only tools, and cannot change levels. See `docs/agents/AGENTS.md`. |
 
 **Deliberately not built** (per PRD non-goals): authentication, registration, verification, LMS features, booking and payments, and a public recruitment marketplace.
 

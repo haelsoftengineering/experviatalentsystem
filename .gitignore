@@ -6,3 +6,5 @@ preview-dist
 .env
 *.tsbuildinfo
 next-env.d.ts
+.dev.vars
+.wrangler

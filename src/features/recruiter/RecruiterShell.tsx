@@ -3,6 +3,7 @@
  * Expervia Recruiter product shell: its own brand, public navigation and a role-adaptive app layout.
  * Independent from ETEN's AppShell. Public pages never render dashboard data.
  */
+import { TalentAssistantChat } from './TalentAssistantChat';
 import { useState, type ReactNode } from 'react';
 import { Icon } from '@/components/icons';
 import { AppLink, useNav } from '@/lib/nav';
@@ -65,6 +66,7 @@ export function RecruiterShell({ children }: { children: ReactNode }) {
     <div className="rc">
       <a href="#rc-main" className="skip">Skip to content</a>
       {isApp(path) ? <AppLayout ws={appWorkspace(path, s.workspace)!}>{children}</AppLayout> : <PublicLayout>{children}</PublicLayout>}
+      {isApp(path) && s.workspace === 'employer' && appWorkspace(path, s.workspace) === 'employer' && <TalentAssistantChat />}
       {s.toast && <div className="rc-toast" role="status">{s.toast}</div>}
     </div>
   );

@@ -128,7 +128,7 @@ function useRecruiterImpl() {
     }),
 
     // ── Candidate ─────────────────────────────────────────────────────────
-    setConsent: (patch: Partial<Pick<DiscoveryConsent, 'status' | 'scope' | 'availability' | 'openTo'>>) => set((x) => {
+    setConsent: (patch: Partial<Pick<DiscoveryConsent, 'status' | 'scope' | 'availability' | 'openTo' | 'shareGithub'>>) => set((x) => {
       const id = seed.ETEN_MEMBER_ID;
       const cur = x.consents.find((c) => c.candidateId === id);
       const next: DiscoveryConsent = cur
@@ -136,7 +136,8 @@ function useRecruiterImpl() {
         : { candidateId: id, status: 'opted_in', scope: 'card', availability: '3_months', openTo: { roles: ['Cloud Engineer'], arrangements: ['hybrid', 'remote'], locations: ['Lagos', 'Remote'] }, consentVersion: CONSENT_VERSION, grantedAt: RC_TODAY, updatedAt: RC_TODAY, ...patch };
       const msg = patch.status === 'opted_in' ? 'Recruiter discovery is on. Employers can see your discovery card.'
         : patch.status === 'paused' ? 'Discovery paused. You are hidden from new searches.'
-          : patch.status === 'withdrawn' ? 'Consent withdrawn. You are removed from all future searches.' : 'Discovery preferences saved';
+          : patch.status === 'withdrawn' ? 'Consent withdrawn. You are removed from all future searches.'
+            : patch.shareGithub !== undefined ? (patch.shareGithub ? 'Employers who find you can now see your GitHub summary.' : 'Your GitHub summary is hidden from employers.') : 'Discovery preferences saved';
       return { ...x, consents: [...x.consents.filter((c) => c.candidateId !== id), next], audit: log(x, `consent.${patch.status ?? 'updated'}`, id, `scope ${next.scope}, ${CONSENT_VERSION}`), toast: msg };
     }),
     respondInvitation: (invId: string, accept: boolean) => set((x) => {

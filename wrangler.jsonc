@@ -1,12 +1,25 @@
-// Cloudflare Workers config: serves the single-file click-through preview as static assets.
+// Cloudflare Workers config: serves the click-through preview as static assets, plus the agent
+// endpoints (/api/agent/*, /api/github/*) from worker/index.ts.
 // Build: `npm run preview:build`  →  Deploy: `npx wrangler deploy`
 // The Worker name must match the Worker name in the Cloudflare dashboard.
+// Secrets (Workers → Settings → Variables and Secrets): ANTHROPIC_API_KEY, and optionally
+// GITHUB_CLIENT_ID + GITHUB_CLIENT_SECRET. See docs/agents/AGENTS.md.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "experviatalentsystem",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // The Worker's bundler resolves `@/…` from tsconfig paths; `server-only` is a Next.js guard with no meaning here.
+  "alias": { "server-only": "./scripts/empty.js" },
   "assets": {
     "directory": "./preview-dist",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // 10 agent or GitHub requests per minute per visitor IP, per Cloudflare location.
+  "ratelimits": [
+    { "name": "AGENT_LIMITER", "namespace_id": "4817", "simple": { "limit": 10, "period": 60 } }
+  ]
 }

@@ -1,4 +1,5 @@
 'use client';
+import { GithubEvidenceCard } from './GithubEvidenceCard';
 import { useMemo, useState } from 'react';
 import { useStore } from '@/state/store';
 import { skillName, useDerived } from '@/state/derived';
@@ -68,6 +69,7 @@ export function MySkillsView() {
           </div>
         </Card>
       )}
+      <GithubEvidenceCard />
       <SampleNote />
       <SkillDialogs dlg={dlg} close={() => setDlg(null)} />
     </div>
