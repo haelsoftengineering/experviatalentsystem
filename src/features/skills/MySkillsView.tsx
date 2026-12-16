@@ -7,13 +7,17 @@ import { Card, Empty, Field, fmtDate, LevelMeter, LevelSelect, Modal, Notice, Pa
 import { Icon } from '@/components/icons';
 import { levelLabel, PROVENANCE, type SkillStanding } from '@/domain/proficiency';
 import type { ProficiencyLevel } from '@/domain/types';
+import { badgeEligibility } from '@/domain/badges';
+import { BadgesPanel } from './BadgesPanel';
 
 type Dialog = { kind: 'add' } | { kind: 'edit'; skillId: string } | { kind: 'self'; skillId: string } | { kind: 'review'; skillId: string } | null;
 
 export function MySkillsView() {
   const { s, removeSkill } = useStore();
   const { standings, target } = useDerived();
-  const [tab, setTab] = useState<'record' | 'history'>('record');
+  const [tab, setTab] = useState<'record' | 'history' | 'badges'>('record');
+  const [badgeFocus, setBadgeFocus] = useState<string>();
+  const shareable = standings.filter((st) => badgeEligibility(st).eligible).length;
   const [domain, setDomain] = useState('all');
   const [dlg, setDlg] = useState<Dialog>(null);
   const required = new Map(target?.competencies.map((c) => [c.skillId, c.requiredLevel]));
@@ -31,16 +35,16 @@ export function MySkillsView() {
         {[1, 2, 3, 4].map((l) => <div key={l}><strong>L{l} {levelLabel(l as ProficiencyLevel)}</strong><span className="small muted">{['Understands foundations; needs guidance.', 'Common tasks with limited guidance.', 'Delivers complex work independently.', 'Designs, leads and mentors others.'][l - 1]}</span></div>)}
       </div>
 
-      <Tabs value={tab} onChange={setTab} items={[{ id: 'record', label: 'Skills record', count: standings.length }, { id: 'history', label: 'Assessment history', count: s.assessments.length }]} />
+      <Tabs value={tab} onChange={setTab} items={[{ id: 'record', label: 'Skills record', count: standings.length }, { id: 'history', label: 'Assessment history', count: s.assessments.length }, { id: 'badges', label: 'Badges', count: shareable }]} />
 
-      {tab === 'record' ? (
+      {tab === 'badges' ? <BadgesPanel focusSkillId={badgeFocus} /> : tab === 'record' ? (
         <Card title="Skills record" sub={target ? `Skills your target role (${target.title}) needs are listed first.` : undefined}
           action={<select className="sel" value={domain} onChange={(e) => setDomain(e.target.value)} aria-label="Filter by domain"><option value="all">All domains</option>{DOMAINS.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>}>
           {rows.length ? (
             <div className="scroll">
               <table className="tbl stk">
                 <thead><tr><th>Skill</th><th>Current level</th><th>Source</th><th>Your declaration</th><th>Target</th><th><span className="sr">Actions</span></th></tr></thead>
-                <tbody>{rows.map((st) => <SkillRow key={st.skillId} st={st} required={required.get(st.skillId)} onDlg={setDlg} onRemove={() => removeSkill(st.skillId)} />)}</tbody>
+                <tbody>{rows.map((st) => <SkillRow key={st.skillId} st={st} required={required.get(st.skillId)} onDlg={setDlg} onRemove={() => removeSkill(st.skillId)} onShare={() => { setBadgeFocus(st.skillId); setTab('badges'); }} />)}</tbody>
               </table>
             </div>
           ) : <Empty title="No skills in this domain yet" icon="layers">Add a skill to start your record.</Empty>}
@@ -74,7 +78,7 @@ export function MySkillsView() {
   );
 }
 
-function SkillRow({ st, required, onDlg, onRemove }: { st: SkillStanding; required?: ProficiencyLevel; onDlg: (d: Dialog) => void; onRemove: () => void }) {
+function SkillRow({ st, required, onDlg, onRemove, onShare }: { st: SkillStanding; required?: ProficiencyLevel; onDlg: (d: Dialog) => void; onRemove: () => void; onShare: () => void }) {
   const sk = skillById(st.skillId);
   const differs = st.declared && st.provenance !== 'self_declared' && st.declared.declaredLevel !== st.level;
   return (
@@ -92,6 +96,7 @@ function SkillRow({ st, required, onDlg, onRemove }: { st: SkillStanding; requir
           <button className="btn btn-ghost btn-sm" onClick={() => onDlg({ kind: 'edit', skillId: st.skillId })}>Edit</button>
           <button className="btn btn-ghost btn-sm" onClick={() => onDlg({ kind: 'self', skillId: st.skillId })}>Self-assess</button>
           <button className="btn btn-soft btn-sm" disabled={!!st.pending} onClick={() => onDlg({ kind: 'review', skillId: st.skillId })}>Get verified</button>
+          {badgeEligibility(st).eligible && <button className="btn btn-ghost btn-sm" onClick={onShare} title="Share this verified skill as a badge"><Icon name="badge" size={14} /> Badge</button>}
           {st.declared && <button className="icon-btn" aria-label="Remove self-declared skill" title="Remove self-declared skill" onClick={onRemove}><Icon name="x" size={16} /></button>}
         </div>
       </td>
