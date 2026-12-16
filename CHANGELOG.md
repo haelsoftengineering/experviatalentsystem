@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-16 — Shareable verified-skill badges
+- Members can share a verified skill as a public badge from My Skills → **Badges**, then add it to their LinkedIn profile (Licenses & certifications, with a *Show credential* link) or post it.
+- Only results an assessor approved qualify: structured assessments and evidence reviews. Self-declared and self-assessed levels, pending reviews and unreviewed evidence (including GitHub) are refused, and the server re-checks the record before issuing.
+- Each badge has a public verification page at `/verify/<id>` that re-checks the record on every view (Verified, Verified since updated, No longer verified, No longer shared), with a LinkedIn preview image, a downloadable badge image and `noindex`.
+- Members confirm what becomes public before sharing and can stop sharing at any time; the link then shows nothing about them.
+- The Cloudflare deploy now runs a small Worker (`worker/index.ts`) in front of the static preview and stores badges in a KV namespace that `wrangler deploy` creates. Additive migration `003_skill_badges` for ETEN's database. 11 new tests. See `docs/badges/SKILL_BADGES.md`.
+
 ## 2026-12-16 — The full employer journey in Expervia Recruiter
 - Employers can now go end to end: register an organisation, create a vacancy, define required skills, search consenting talent, review evidence, invite candidates, manage interviews, make hiring decisions and track outcomes.
 - New pages: Register your organisation (`/recruiter/employers/register`), Invitations, Interviews, Hiring decisions and Outcomes in the employer workspace. The overview opens with a nine-step hiring checklist that always shows the next step.

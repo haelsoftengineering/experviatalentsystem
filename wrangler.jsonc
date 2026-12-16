@@ -1,12 +1,23 @@
-// Cloudflare Workers config: serves the single-file click-through preview as static assets.
+// Cloudflare Workers config: serves the click-through preview as static assets, plus the skill-badge routes
+// (/verify/*, /api/badges*) from worker/index.ts.
 // Build: `npm run preview:build`  →  Deploy: `npx wrangler deploy`
 // The Worker name must match the Worker name in the Cloudflare dashboard.
+// Badges: see docs/badges/SKILL_BADGES.md.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "experviatalentsystem",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./preview-dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/verify/*"]
+  },
+  // Badge store. No `id` on purpose: `wrangler deploy` (4.45+) creates the namespace on first deploy and links it.
+  "kv_namespaces": [{ "binding": "BADGES" }],
+  "vars": {
+    // "1" lets every visitor manage the fictional sample member's badges. Remove once ETEN sign-in is wired in.
+    "BADGES_DEMO_MODE": "1"
   }
 }
