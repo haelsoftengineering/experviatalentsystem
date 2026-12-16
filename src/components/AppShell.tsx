@@ -55,7 +55,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav className="globalnav" aria-label="ETEN">
             {ETEN_NAV.map((l) => <span key={l} className="gn-item gn-existing" title="Existing ETEN area (not part of this module)">{l}</span>)}
             <AppLink href={R.overview} className={`gn-item ${!inAdmin ? 'gn-on' : ''}`}>Career &amp; Development</AppLink>
-            {showAdmin && <AppLink href={R.admin} className={`gn-item ${inAdmin ? 'gn-on' : ''}`}>Talent Admin</AppLink>}
+            {showAdmin && <AppLink href={R.admin} className={`gn-item ${path.startsWith(R.admin) ? 'gn-on' : ''}`}>Talent Admin</AppLink>}
+            {can(s.role, 'view_aggregate_analytics') && <AppLink href={R.analytics} className={`gn-item ${path.startsWith(R.analytics) ? 'gn-on' : ''}`}>Platform Analytics</AppLink>}
           </nav>
           <div className="topbar-right">
             <label className="role-switch">

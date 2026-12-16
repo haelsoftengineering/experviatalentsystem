@@ -42,4 +42,5 @@ export const R = {
   mentorship: '/career/mentorship',
   pods: '/career/pods',
   admin: '/admin/talent',
+  analytics: '/admin/analytics',
 };
